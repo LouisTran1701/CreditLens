@@ -1,0 +1,48 @@
+{
+  "model_slug": "svm",
+  "model_label": "Support Vector Machine (SVM)",
+  "group": "Core Course Model",
+  "feature_mode": "risk_indicators_19",
+  "best_params": {
+    "C": 5.0,
+    "gamma": 0.05
+  },
+  "best_threshold": 0.43,
+  "oof_at_050": {
+    "roc_auc": 0.8605367629700336,
+    "pr_auc": 0.7991039057381564,
+    "log_loss": 0.40819330525638065,
+    "f1": 0.8094222070495861,
+    "accuracy": 0.8604375,
+    "precision": 0.8573494847224733,
+    "recall": 0.7665696734561914
+  },
+  "oof_at_opt": {
+    "roc_auc": 0.8605367629700336,
+    "pr_auc": 0.7991039057381564,
+    "log_loss": 0.40819330525638065,
+    "f1": 0.8143399409531843,
+    "accuracy": 0.8624375,
+    "precision": 0.8514729229140942,
+    "recall": 0.7803103782735209
+  },
+  "test_at_050": {
+    "roc_auc": 0.8691630184639945,
+    "pr_auc": 0.8111574103533348,
+    "log_loss": 0.3926984606539128,
+    "f1": 0.824396782841823,
+    "accuracy": 0.869,
+    "precision": 0.8559498956158664,
+    "recall": 0.7950872656755009
+  },
+  "test_at_opt": {
+    "roc_auc": 0.8691630184639945,
+    "pr_auc": 0.8111574103533348,
+    "log_loss": 0.3926984606539128,
+    "f1": 0.827107438016529,
+    "accuracy": 0.86925,
+    "precision": 0.8464140730717186,
+    "recall": 0.8086619263089851
+  },
+  "predictions_file": "svm_predictions.csv"
+}

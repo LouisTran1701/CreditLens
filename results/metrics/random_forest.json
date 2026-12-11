@@ -1,0 +1,49 @@
+{
+  "model_slug": "random_forest",
+  "model_label": "Random Forest",
+  "group": "Core Course Model",
+  "feature_mode": "risk_indicators_19",
+  "best_params": {
+    "max_depth": 12,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt"
+  },
+  "best_threshold": 0.44,
+  "oof_at_050": {
+    "roc_auc": 0.8637372061830817,
+    "pr_auc": 0.8068802831506452,
+    "log_loss": 0.39550158059085755,
+    "f1": 0.8252781788838869,
+    "accuracy": 0.8714375,
+    "precision": 0.8695185251476643,
+    "recall": 0.7853216941480763
+  },
+  "oof_at_opt": {
+    "roc_auc": 0.8637372061830817,
+    "pr_auc": 0.8068802831506452,
+    "log_loss": 0.39550158059085755,
+    "f1": 0.8273764258555133,
+    "accuracy": 0.8723125,
+    "precision": 0.8667020711630377,
+    "recall": 0.7914645974781765
+  },
+  "test_at_050": {
+    "roc_auc": 0.8682638912129811,
+    "pr_auc": 0.8119958606362319,
+    "log_loss": 0.38069956958262846,
+    "f1": 0.8409775694676933,
+    "accuracy": 0.88125,
+    "precision": 0.8722222222222222,
+    "recall": 0.8118939883645766
+  },
+  "test_at_opt": {
+    "roc_auc": 0.8682638912129811,
+    "pr_auc": 0.8119958606362319,
+    "log_loss": 0.38069956958262846,
+    "f1": 0.8389886892880905,
+    "accuracy": 0.879,
+    "precision": 0.864290610006854,
+    "recall": 0.8151260504201681
+  },
+  "predictions_file": "random_forest_predictions.csv"
+}

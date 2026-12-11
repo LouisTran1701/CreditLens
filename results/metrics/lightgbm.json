@@ -1,0 +1,49 @@
+{
+  "model_slug": "lightgbm",
+  "model_label": "LightGBM",
+  "group": "Additional High-Performing Model",
+  "feature_mode": "risk_indicators_19",
+  "best_params": {
+    "num_leaves": 31,
+    "min_child_samples": 50,
+    "learning_rate": 0.03
+  },
+  "best_threshold": 0.47,
+  "oof_at_050": {
+    "roc_auc": 0.8635664418645916,
+    "pr_auc": 0.8046376205192026,
+    "log_loss": 0.3940024005725792,
+    "f1": 0.8231500339443313,
+    "accuracy": 0.86975,
+    "precision": 0.8663808503036798,
+    "recall": 0.7840284513417394
+  },
+  "oof_at_opt": {
+    "roc_auc": 0.8635664418645916,
+    "pr_auc": 0.8046376205192026,
+    "log_loss": 0.3940024005725792,
+    "f1": 0.8248520710059172,
+    "accuracy": 0.8705,
+    "precision": 0.8644578313253012,
+    "recall": 0.7887164565147107
+  },
+  "test_at_050": {
+    "roc_auc": 0.8679352828653805,
+    "pr_auc": 0.8188436516334359,
+    "log_loss": 0.38029819036273255,
+    "f1": 0.8363393453573814,
+    "accuracy": 0.8775,
+    "precision": 0.8652384243261921,
+    "recall": 0.8093083387201034
+  },
+  "test_at_opt": {
+    "roc_auc": 0.8679352828653805,
+    "pr_auc": 0.8188436516334359,
+    "log_loss": 0.38029819036273255,
+    "f1": 0.8354430379746836,
+    "accuracy": 0.8765,
+    "precision": 0.8618556701030928,
+    "recall": 0.81060116354234
+  },
+  "predictions_file": "lightgbm_predictions.csv"
+}

@@ -1,0 +1,14 @@
+[project]
+name = "loan-default-prediction"
+version = "0.1.0"
+description = "End-to-end loan default prediction pipeline with EDA-driven feature engineering and 10-model benchmark"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "seaborn>=0.13.2",
+]

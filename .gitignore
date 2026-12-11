@@ -1,0 +1,31 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+.conda/
+
+# Jupyter & OS
+.ipynb_checkpoints/
+.DS_Store
+*.log
+
+# University assignment / submission artifacts (kept local, excluded from GitHub)
+ida_a3_*
+report/ida_a3_*
+notebook/ida_a3_*
+results/ida_a3_*
+
+# environment variables
+.env
+
+# data
+data/*
+
+# report
+report/*

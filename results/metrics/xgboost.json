@@ -1,0 +1,49 @@
+{
+  "model_slug": "xgboost",
+  "model_label": "XGBoost",
+  "group": "Additional High-Performing Model",
+  "feature_mode": "risk_indicators_19",
+  "best_params": {
+    "max_depth": 5,
+    "learning_rate": 0.03,
+    "reg_lambda": 1.0
+  },
+  "best_threshold": 0.49,
+  "oof_at_050": {
+    "roc_auc": 0.8634261176406871,
+    "pr_auc": 0.807073046680302,
+    "log_loss": 0.39703377837656917,
+    "f1": 0.8224187787038612,
+    "accuracy": 0.8695,
+    "precision": 0.8677315147164394,
+    "recall": 0.7816036210798577
+  },
+  "oof_at_opt": {
+    "roc_auc": 0.8634261176406871,
+    "pr_auc": 0.807073046680302,
+    "log_loss": 0.39703377837656917,
+    "f1": 0.8229202037351443,
+    "accuracy": 0.869625,
+    "precision": 0.8664640686449767,
+    "recall": 0.7835434852893631
+  },
+  "test_at_050": {
+    "roc_auc": 0.8687498204775969,
+    "pr_auc": 0.8168965996354154,
+    "log_loss": 0.3843477423097221,
+    "f1": 0.8366320026836632,
+    "accuracy": 0.87825,
+    "precision": 0.8695955369595537,
+    "recall": 0.806076276664512
+  },
+  "test_at_opt": {
+    "roc_auc": 0.8687498204775969,
+    "pr_auc": 0.8168965996354154,
+    "log_loss": 0.3843477423097221,
+    "f1": 0.8363514419852448,
+    "accuracy": 0.878,
+    "precision": 0.8689895470383275,
+    "recall": 0.806076276664512
+  },
+  "predictions_file": "xgboost_predictions.csv"
+}
