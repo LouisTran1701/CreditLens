@@ -39,3 +39,6 @@ MLP_PARAM_GRID: list[dict[str, Any]] = [
     {"hidden_layer_sizes": (128, 64), "activation": "relu", "solver": "adam", "alpha": 0.5, "early_stopping": True, "max_iter": 300},
     {"hidden_layer_sizes": (64, 32), "activation": "relu", "solver": "adam", "alpha": 1.0, "early_stopping": True, "max_iter": 300},
 ]
+
+# Identify the original labeled CSV without shipping it to the serving host.
+ORIGINAL_DATASET = ("c66fa281960c39d932ff6ed163b9b1843f174aa85051424ede47153b9f303ef1", 20_000)

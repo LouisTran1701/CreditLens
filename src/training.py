@@ -17,7 +17,7 @@ from sklearn.preprocessing import StandardScaler
 
 from .config import (
     BEST_MLP_PARAMS, DEFAULT_ARTIFACT_PATH, DEFAULT_FOLDS, DEFAULT_LABELED_PATH,
-    FEATURE_MODE, MLP_PARAM_GRID, MODEL_GROUP, MODEL_LABEL, MODEL_SLUG,
+    FEATURE_MODE, MLP_PARAM_GRID, ORIGINAL_DATASET, MODEL_GROUP, MODEL_LABEL, MODEL_SLUG,
     RANDOM_STATE, RESULTS_DIR,
 )
 from .data import resolve_dataset_path, save_predictions, split_labeled
@@ -126,6 +126,11 @@ def train_mlp(
         raise ValueError("Expected at least two CV folds")
     path = resolve_dataset_path(data_path, DEFAULT_LABELED_PATH, require_target=True)
     df_raw = validate_frame(pd.read_csv(path), labeled=True)
+    dataset_sha256 = sha256(path.read_bytes()).hexdigest()
+    if (Path(artifact_path).resolve() == DEFAULT_ARTIFACT_PATH.resolve()
+            and (dataset_sha256, len(df_raw)) != ORIGINAL_DATASET):
+        raise ValueError("The serving path requires the original 20,000-row dataset. "
+                         "Use a separate --artifact for experiments.")
     if df_raw[TARGET].value_counts().min() < 2:
         raise ValueError("Each class needs at least two rows for stratification")
     train_df, test_df = split_labeled(df_raw)
@@ -162,7 +167,7 @@ def train_mlp(
     bundle = {
         "metadata": {
             "trained_at": datetime.now(timezone.utc).isoformat(),
-            "dataset_sha256": sha256(path.read_bytes()).hexdigest(),
+            "dataset_sha256": dataset_sha256,
             "rows": len(df_raw),
             "features": FEATURES,
             "folds": n_splits,

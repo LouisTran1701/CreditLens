@@ -30,3 +30,6 @@ models/
 # generated predictions and training outputs
 results/*_predictions.csv
 results/training/
+
+frontend/node_modules/
+frontend/test-results/
