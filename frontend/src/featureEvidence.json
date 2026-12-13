@@ -1,0 +1,59 @@
+{
+  "cutoffs": [
+    57.5,
+    64.5
+  ],
+  "repeats": 20,
+  "importance": [
+    {
+      "feature": "risk_credit_score_above_64.5",
+      "drop": 9.21125,
+      "sd": 0.42643
+    },
+    {
+      "feature": "total_risk_points",
+      "drop": 8.25875,
+      "sd": 0.189947
+    },
+    {
+      "feature": "risk_credit_score_above_57.5",
+      "drop": 6.08125,
+      "sd": 0.263969
+    },
+    {
+      "feature": "risk_debt_to_income_pct_above_7.5",
+      "drop": 5.8225,
+      "sd": 0.255795
+    },
+    {
+      "feature": "severe_risk_count",
+      "drop": 4.43625,
+      "sd": 0.220295
+    },
+    {
+      "feature": "risk_loan_to_balance_missing",
+      "drop": 2.50875,
+      "sd": 0.181362
+    },
+    {
+      "feature": "risk_debt_to_income_pct_above_9.5",
+      "drop": 2.50125,
+      "sd": 0.240634
+    },
+    {
+      "feature": "risk_loan_to_income_above_7.5",
+      "drop": 2.11375,
+      "sd": 0.168907
+    },
+    {
+      "feature": "risk_years_employed_above_4.5",
+      "drop": 2.0775,
+      "sd": 0.165624
+    },
+    {
+      "feature": "risk_years_employed_above_1.5",
+      "drop": 1.945,
+      "sd": 0.16707
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+.choiceTrigger {
+  justify-content: space-between;
+  text-align: left;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 14px;
+}
+.choiceTrigger:hover,
+.choiceTrigger[data-state="open"] {
+  background: #fff6f0;
+  border-color: #bc805a;
+  color: var(--brown);
+}
+.choiceTrigger[data-state="open"] svg {
+  transform: rotate(180deg);
+}
+.choiceMenu {
+  z-index: 100;
+  min-width: var(--radix-select-trigger-width);
+  max-width: calc(100vw - 24px);
+  max-height: min(380px, var(--radix-select-content-available-height));
+  background: white;
+  padding: 5px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  box-shadow:
+    0 12px 32px #3319001c,
+    0 2px 5px #3319000a;
+  overflow: hidden;
+}
+.choiceItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 11px;
+  font-size: 14px;
+  user-select: none;
+  cursor: pointer;
+}
+.choiceMenu [data-radix-select-viewport] {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ba8c74 transparent;
+}
+.choiceMenu [data-radix-select-viewport]::-webkit-scrollbar {
+  display: block;
+  width: 6px;
+}
+.choiceItem[data-state="checked"] {
+  background: var(--peach);
+  color: var(--brown);
+  font-weight: 600;
+}
+.choiceItem[data-highlighted] {
+  background: #fff6f0;
+  outline: 1px solid #bc805a;
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .choiceTrigger svg,
+  summary::before {
+    transition: transform 170ms ease-in-out;
+  }
+  .choiceMenu {
+    transform-origin: var(--radix-select-content-transform-origin);
+    --shift: -4px;
+  }
+  .choiceMenu[data-side="top"] {
+    --shift: 4px;
+  }
+  .choiceMenu[data-state="open"] {
+    animation: menuEnter 170ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  .choiceMenu[data-state="closed"] {
+    animation: menuExit 120ms ease-in forwards;
+    pointer-events: none;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      opacity: 0;
+      transition:
+        height 180ms ease,
+        opacity 150ms ease,
+        content-visibility 180ms allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+}
+@keyframes menuEnter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--shift)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menuExit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(var(--shift)) scale(0.98);
+  }
+}

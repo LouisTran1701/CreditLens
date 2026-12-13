@@ -1,0 +1,548 @@
+.insightHeading aside {
+  display: grid;
+  gap: 3px;
+  border-left: 3px solid var(--peach);
+  padding-left: 16px;
+  font-size: 14px;
+}
+.researchTabs {
+  display: flex;
+  gap: 28px;
+  margin: 28px 0 32px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+  scroll-padding: 6px;
+}
+.researchTabs button {
+  flex: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  padding: 14px 2px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.researchTabs button[aria-selected="true"] {
+  border-color: var(--brown);
+  color: var(--ink);
+  font-weight: 600;
+}
+.insights button:focus-visible {
+  outline-offset: -3px;
+}
+.insights .stack {
+  gap: 24px;
+}
+.finding h2 {
+  margin-top: 8px;
+  max-width: 54ch;
+  text-wrap: pretty;
+}
+.splitBar {
+  font-size: 14px;
+}
+.splitBar > div:nth-child(2) {
+  height: 16px;
+  background: var(--mist);
+  margin: 10px 0 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.splitBar i {
+  display: block;
+  height: 100%;
+  background: var(--brown);
+}
+
+.rateKey {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.rateKey span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rateKey span::before {
+  content: "";
+  width: 22px;
+  border-top: 3px solid #2563eb;
+}
+.rateKey span:nth-child(2)::before {
+  border: 0;
+  height: 12px;
+  background: #d7e3fb;
+}
+.rateKey span:nth-child(3)::before {
+  border-top: 2px dashed #dc2626;
+}
+.rateKey span:last-child::before {
+  height: 12px;
+  background: #e2e8f0;
+  border: 1px solid #cbd5e1;
+}
+.rates p {
+  font-size: 15px;
+  min-height: 3em;
+  margin: 6px 0 18px;
+}
+.axisTitles {
+  font-size: 12px;
+  color: var(--muted);
+}
+.plot {
+  height: clamp(185px, 19vw, 254px);
+  position: relative;
+  display: flex;
+  margin: 32px 44px 40px 36px;
+  border: 1px solid #cbd5e1;
+  border-top: 0;
+}
+.plot > span {
+  position: absolute;
+  width: 100%;
+  border-top: 1px solid #e4e8ee;
+}
+.plot > span small,
+.plot > .countTick,
+.plot > strong,
+.plot button small {
+  position: absolute;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.plot > span small {
+  right: calc(100% + 6px);
+  top: -10px;
+}
+.plot > .countTick {
+  left: calc(100% + 6px);
+  transform: translateY(50%);
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plot svg * {
+  vector-effect: non-scaling-stroke;
+}
+.plot > strong {
+  top: -24px;
+  transform: translateX(-50%);
+  color: #475569;
+}
+.plot button {
+  position: relative;
+  flex: 1;
+  padding: 0;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+}
+.plot button i {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  background: #2563eb;
+  border: 1.5px solid white;
+  border-radius: 50%;
+}
+.plot button[aria-pressed="true"] i {
+  box-shadow:
+    0 0 0 2px #2563eb,
+    0 0 0 6px #2563eb22;
+}
+.plot button small {
+  top: calc(100% + 6px);
+  transform: rotate(-30deg);
+}
+.plot button[aria-pressed="true"] small {
+  color: #1d4ed8;
+  font-weight: 700;
+}
+@media (max-width: 470px) {
+  .plot {
+    margin-left: 29px;
+    margin-right: 36px;
+  }
+  .plot small,
+  .plot button small,
+  .plot > span small,
+  .plot > .countTick {
+    font-size: 10px;
+  }
+  .plot button small {
+    transform: rotate(-50deg);
+  }
+  .rateKey {
+    justify-content: flex-start;
+    font-size: 12px;
+    gap: 8px 12px;
+  }
+  .rateKey span::before {
+    width: 14px;
+  }
+}
+.inspectRate {
+  display: grid;
+  gap: 4px;
+  background: #fafafb;
+  border-radius: 16px;
+  margin: 16px 0 4px;
+  padding: 16px;
+  font-size: 14px;
+}
+.inspectRate strong {
+  font-size: 16px;
+  color: var(--brown);
+}
+.insights .scroll {
+  margin-top: 12px;
+}
+.insights .scroll th:first-child {
+  position: sticky;
+  left: 0;
+  background: white;
+  z-index: 1;
+  white-space: normal;
+  min-width: 110px;
+}
+.insights .scroll .peach th:first-child {
+  background: var(--peach);
+}
+.insights td small,
+.leaderboard th small {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brown);
+}
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.pipeline .card {
+  background: #fafafb;
+  border: none;
+  position: relative;
+}
+.pipeline .card:last-child {
+  background: var(--peach);
+}
+.pipeline .card:last-child p {
+  color: var(--brown);
+}
+.pipeline .card + .card:before {
+  content: "→";
+  position: absolute;
+  left: -21px;
+  top: 45%;
+}
+.pipeline p {
+  margin-bottom: 0;
+  font-size: 15px;
+}
+.gains .axis {
+  min-width: 220px;
+  width: 38%;
+}
+.dotline {
+  height: 2px;
+  position: relative;
+  background: #ddd;
+}
+.dotline i {
+  position: absolute;
+  background: var(--brown);
+  height: 2px;
+}
+.dotline i:before,
+.dotline i:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: white;
+  border: 2px solid var(--brown);
+  position: absolute;
+  border-radius: 50%;
+  left: -6px;
+  top: -5px;
+}
+.dotline i:after {
+  left: auto;
+  right: -6px;
+  background: var(--brown);
+}
+.matrix {
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin-top: 8px;
+}
+.matrix :is(td, th) {
+  border: 0;
+  text-align: center;
+  padding: 6px;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.matrix td {
+  border-radius: 12px;
+  font-size: 22px;
+}
+.matrix td:not(.peach) {
+  background: var(--mist);
+}
+.curves svg {
+  font:
+    14px Inter,
+    sans-serif;
+  display: block;
+  margin: 18px 0;
+  width: 100%;
+}
+.curves .scroll {
+  max-height: 320px;
+}
+.legend,
+.sources {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+.legend {
+  font-size: 14px;
+  margin-top: 16px;
+}
+.legend span:before {
+  content: "";
+  display: inline-block;
+  border-top: 3px solid var(--ink);
+  width: 24px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.legend span + span:before {
+  border-top: 3px dashed #aa6238;
+}
+.methodNote {
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .pipeline {
+    grid-template-columns: 1fr;
+  }
+  .pipeline .card + .card:before {
+    content: "↓";
+    left: 49%;
+    top: -25px;
+  }
+  .insights .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .researchTabs {
+    gap: 18px;
+    margin: 16px 0 24px;
+  }
+  .researchTabs button {
+    font-size: 14px;
+  }
+  .insights .scroll th:first-child {
+    width: 108px;
+    min-width: 100px;
+    max-width: 114px;
+    overflow-wrap: anywhere;
+  }
+  .insights td,
+  .insights th {
+    padding: 8px 5px;
+    font-size: 13px;
+  }
+  .insights .matrix td {
+    font-size: 17px;
+  }
+  .insights .matrix :is(th, td) {
+    padding: 6px 1px;
+  }
+  .insights .matrix small {
+    font-size: 12px;
+  }
+  .curves svg {
+    font-size: 16px;
+  }
+}
+.plot > span small {
+  white-space: nowrap;
+}
+.researchTabs {
+  position: relative;
+}
+@media (max-width: 760px) {
+  .insights .scroll .errorsByBand th {
+    white-space: normal;
+    min-width: 0;
+    max-width: none;
+    position: static;
+  }
+  .insights .scroll .errorsByBand td,
+  .insights .scroll .errorsByBand th {
+    padding: 8px 3px;
+  }
+  .gains tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 8px;
+    align-items: center;
+    border-radius: 14px;
+  }
+  .gains thead tr {
+    grid-template-columns: 1fr;
+  }
+  .insights .gains thead th:not(.axis),
+  .insights .gains td:nth-child(6) {
+    display: none;
+  }
+  .insights .gains .axis,
+  .insights .gains tr th:first-child,
+  .gains td:nth-child(3) {
+    width: 100%;
+    max-width: none;
+    grid-column: 1 / -1;
+    position: static;
+  }
+  .insights .gains tr th:first-child {
+    background: transparent;
+  }
+  .gains td:nth-child(3) {
+    grid-row: 2;
+    padding: 12px 8px;
+  }
+  .gains td:nth-child(2) {
+    text-align: left;
+  }
+  .gains td:nth-child(4) {
+    text-align: center;
+  }
+  .gains td:nth-child(2):before,
+  .gains td:nth-child(4):before,
+  .gains td:nth-child(5):before {
+    display: block;
+    font-size: 12px;
+  }
+  .gains td:nth-child(2):before {
+    content: "○ Original";
+  }
+  .gains td:nth-child(4):before {
+    content: "● Engineered";
+  }
+  .gains td:nth-child(5):before {
+    content: "Δ pp";
+  }
+  .gains th,
+  .gains td {
+    border: none;
+  }
+}
+.rates .choiceTrigger {
+  width: 100%;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.plot button:is(:hover, :focus-visible)::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  inset-block: 0;
+  width: 1px;
+  background: rgb(37 99 235 / 38%);
+  pointer-events: none;
+}
+.plot.years {
+  margin-bottom: 54px;
+}
+.plot.years button small {
+  transform: translateY(8px) rotate(-65deg);
+}
+@media (max-width: 540px) {
+  .plot.years button small {
+    transform: translateY(8px) rotate(-90deg);
+  }
+  .plot.years button:nth-of-type(even) small {
+    visibility: hidden;
+  }
+}
+.availability {
+  margin: 24px 0 12px;
+  gap: 32px;
+}
+.availabilityRow {
+  margin: 14px 0 8px;
+  font-size: 14px;
+}
+.availabilityRow .row {
+  gap: 4px;
+}
+.availabilityTrack {
+  height: 16px;
+  position: relative;
+  background: #f2f4f8;
+  margin: 6px 0;
+  border-radius: 4px;
+}
+.availabilityTrack div {
+  height: 100%;
+  border-radius: 4px;
+}
+.availabilityTrack .missing {
+  background: #93b4fa;
+}
+.availabilityTrack .observed {
+  background: #cbd5e1;
+}
+.availabilityTrack i,
+.availabilityTrack b {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-inline: 1.5px solid #17191c;
+}
+.availabilityTrack i:after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 0;
+  right: 0;
+  border-top: 2px solid #17191c;
+}
+.availabilityTrack b {
+  top: -3px;
+  bottom: -3px;
+  border: 0;
+  border-left: 2px dashed #c32727;
+}
+.availability + small {
+  display: block;
+  margin-bottom: 10px;
+}
+@media (max-width: 470px) {
+  .availability small {
+    font-size: 12px;
+  }
+}
+.plot button:hover {
+  background: transparent;
+}
