@@ -1,7 +1,7 @@
 {
   "model_slug": "svm",
   "model_label": "Support Vector Machine (SVM)",
-  "group": "Core Course Model",
+  "group": "Core Model",
   "feature_mode": "risk_indicators_19",
   "best_params": {
     "C": 5.0,

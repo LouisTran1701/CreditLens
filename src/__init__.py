@@ -1,1 +1,1 @@
-"""Assignment 3 reusable preprocessing and evaluation modules."""
+"""Reusable feature engineering, evaluation, and training pipeline modules."""
