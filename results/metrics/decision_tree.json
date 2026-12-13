@@ -1,7 +1,7 @@
 {
   "model_slug": "decision_tree",
   "model_label": "Decision Tree",
-  "group": "Core Course Model",
+  "group": "Core Model",
   "feature_mode": "risk_indicators_19",
   "best_params": {
     "max_depth": 10,

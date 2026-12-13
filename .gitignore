@@ -15,12 +15,6 @@ wheels/
 .DS_Store
 *.log
 
-# University assignment / submission artifacts (kept local, excluded from GitHub)
-ida_a3_*
-report/ida_a3_*
-notebook/ida_a3_*
-results/ida_a3_*
-
 # environment variables
 .env
 
@@ -29,3 +23,10 @@ data/*
 
 # report
 report/*
+
+# trained model artifacts
+models/
+
+# generated predictions and training outputs
+results/*_predictions.csv
+results/training/
