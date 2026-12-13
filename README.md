@@ -32,7 +32,9 @@ All models below are evaluated on the 20% stratified holdout set (4,000 samples)
 loan-default-prediction/
 ├── data/                   # Local datasets (excluded from Git)
 ├── docs/data_dictionary.md # MLP input and output fields
-├── examples/synthetic/     # Fictional training and scoring CSVs
+├── frontend/               # React, TypeScript and Vite web app
+├── api/                    # FastAPI scoring and research endpoints
+├── examples/synthetic/     # Fictional sample inputs and test fixtures
 ├── scripts/                # Reproducible sample data generator
 ├── notebook/               # Ordered EDA, feature engineering, per-model, and comparison notebooks
 │   ├── utils/              # Experimental preprocessing and diagnostic plots
@@ -78,21 +80,39 @@ uv sync
 # 3. Print the 10-model benchmark summary table
 uv run python main.py summary
 
-# 4. Train a separate demo model on 5,000 fictional loans
-uv run python main.py train --data examples/synthetic/train.csv --artifact models/demo.joblib --results-dir results/training/demo
+# 4. Skip if you already have the trusted original-data models/mlp_pipeline.joblib.
+# Otherwise put the original labeled CSV in data/ before running this step.
+uv run python main.py train
 
-# 5. Score 250 additional fictional loans
-uv run python main.py predict --input examples/synthetic/predict.csv --artifact models/demo.joblib --output results/demo_predictions.csv
+# 5. Score the 250 fictional inputs using the default original-data MLP
+uv run python main.py predict --input examples/synthetic/predict.csv --output results/sample_predictions.csv
+
+# 6. Build with Node 24 and start the app and API together
+npm ci --prefix frontend
+npm run build --prefix frontend
+uv run uvicorn api.main:app --no-access-log
 
 ```
 
+Open [CreditLens](http://127.0.0.1:8000/), [model metadata](http://127.0.0.1:8000/api/model/info) or [Swagger](http://127.0.0.1:8000/docs). Use fictional inputs only. The app is for exploration and cannot approve or reject loans. For live frontend editing run `npm run dev --prefix frontend` beside the API.
+
+The serving bundle is refit on all 20,000 original labeled rows after evaluation. Both the default CLI and the API check the training fingerprint. Rebuild older artifacts lacking metadata from the byte-identical original CSV. A public clone without the original data or a trusted private bundle supports development tests and benchmark summaries. It cannot serve predictions. Never load untrusted Joblib files.
+
+Run `uv run python -m unittest discover -s tests -v`, `npm run lint --prefix frontend` and `npm test --prefix frontend`. Run `npm run e2e --prefix frontend` with Chrome installed and the built app running on port 8000.
+
 > **Note:** Running the additional gradient boosting and SHAP notebooks (`notebook/4a–4b`, `notebook/2_feature_engineering.ipynb`) additionally requires `xgboost`, `catboost`, `shap`, and `jupyter`.
+
+### Model Insights
+
+Open [Model Insights](http://127.0.0.1:8000/insights) to explore the training split, compare engineered features, sort the ten classifiers and review pre-refit holdout errors. The optional [research aggregates](results/insights.json) contain no loan records or individual scores. Rebuild them with `uv run python -m scripts.build_insights` using the original labeled CSV. See [model and dataset choices](docs/architecture.md#model-insights-aggregates).
+
+The interactive credit-score demo and permutation importance use a separate [feature evidence file](frontend/src/featureEvidence.json). Regenerate it with `uv run python -m scripts.build_feature_evidence` using the original labeled CSV, then rebuild the frontend.
 
 ### Data Availability
 
 The original dataset is excluded from this repository because permission to share it publicly has not been confirmed.
 
-The [training CSV](examples/synthetic/train.csv) and [scoring CSV](examples/synthetic/predict.csv) are generated independently of the original dataset. The benchmark table above reports results on the original data only. See the [data dictionary](docs/data_dictionary.md) for units, missing values and output labels.
+The [test fixture](examples/synthetic/train.csv) and [sample inputs](examples/synthetic/predict.csv) are generated independently of the original dataset. The benchmark table above reports results on the original data only. See the [data dictionary](docs/data_dictionary.md) for units, missing values and output labels.
 
 The EDA and benchmark notebooks use the full research schema. To rerun them with compatible data, place the labeled and unlabeled CSVs in `data/`, preferably as `loan_dataset.csv` and `loan_unlabeled.csv`.
 

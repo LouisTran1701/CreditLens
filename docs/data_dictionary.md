@@ -4,7 +4,7 @@ Each row represents one loan. The MLP accepts eight raw inputs in any order. Tra
 
 ## Input fields
 
-Use a comma-separated file with the exact headers below, a decimal point for fractions and empty cells for missing values. The examples describe the [synthetic training file](../examples/synthetic/train.csv). They illustrate units and conventions without imposing additional range checks.
+Use a comma-separated file with the exact headers below, a decimal point for fractions and empty cells for missing values. The examples describe the [synthetic sample file](../examples/synthetic/predict.csv). They illustrate units and conventions without imposing additional range checks.
 
 | Field | Meaning and unit | Example | Missing allowed |
 |---|---|---:|:---:|
@@ -36,4 +36,4 @@ The [scoring sample](../examples/synthetic/predict.csv) contains the eight input
 
 ## Synthetic data provenance
 
-The [generator](../scripts/generate_sample_data.py) uses seed 42 by default and reads no private data. It randomly draws fictional values, samples labels from a logistic formula and then masks approximately 7% of each nullable field independently. The first 5,000 rows form the labeled file. The remaining 250 form the scoring file with labels omitted. The demo checks pipeline behavior. Its scores do not reproduce the original benchmark.
+The [generator](../scripts/generate_sample_data.py) uses seed 42 by default and reads no private data. It randomly draws fictional values, samples labels from a logistic formula and then masks approximately 7% of each nullable field independently. The first 5,000 rows form the labeled file. The remaining 250 form the scoring file with labels omitted. The labeled synthetic rows are test fixtures only. The serving MLP is refit on all 20,000 original rows. Scoring synthetic examples illustrates inference and does not measure performance on the original holdout.
