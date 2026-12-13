@@ -55,7 +55,7 @@ loan-default-prediction/
 ├── results/
 │   ├── metrics/            # Per-model JSON evaluation metrics (OOF & holdout test)
 │   ├── refit_comparison.csv
-│   └── *_predictions.csv   # Predictions on the 15k unlabeled dataset
+│   └── insights.json       # Aggregate statistics for Model Insights
 ├── main.py                 # CLI for 10-model benchmark summary, MLP training, and inference
 └── pyproject.toml          # Project dependencies managed with uv
 ```
@@ -110,7 +110,7 @@ The interactive credit-score demo and permutation importance use a separate [fea
 
 ### Data Availability
 
-The original dataset is excluded from this repository because permission to share it publicly has not been confirmed.
+The original dataset is excluded from this repository because permission to share it publicly has not been confirmed. Per-loan prediction exports in `results/*_predictions.csv` are generated locally and ignored by Git.
 
 The [test fixture](examples/synthetic/train.csv) and [sample inputs](examples/synthetic/predict.csv) are generated independently of the original dataset. The benchmark table above reports results on the original data only. See the [data dictionary](docs/data_dictionary.md) for units, missing values and output labels.
 
@@ -145,3 +145,7 @@ Prediction preserves an optional `row ID`. If several CSVs are available, pass e
 4. Refit on all labeled rows and save the pipeline, threshold, evaluation metrics and training metadata, including the input SHA-256. Reusing an artifact path replaces its previous model.
 
 By default, training writes metrics to `results/training/metrics/neural_network.json`. Pass `--unlabeled` for a two-column prediction export or use `predict` to include probabilities. Use `--no-save-outputs` to save only the artifact. The `summary` command reads the separate benchmark in `results/metrics/`.
+
+## License
+
+The project code and documentation are available under the [MIT License](LICENSE). This license does not grant rights to the original dataset.
