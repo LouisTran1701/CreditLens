@@ -1,4 +1,4 @@
-import example from "../../examples/application.json";
+import demo from "./generated/demo.json";
 import { useRef, useState } from "react";
 
 export const fields = {
@@ -16,29 +16,10 @@ export const keys = Object.keys(fields) as Key[];
 export const optional = new Set<Key>(["income", "years_employed", "account_balance"]);
 export type Draft = Record<Key, string>;
 export type Loan = Record<Key, number | null>;
-export const presets: Loan[] = [
-  example,
-  {
-    loan_amount: 8859.15,
-    credit_score: 683,
-    debt_to_income_pct: 10.8,
-    years_employed: 24,
-    num_prev_loans: 1,
-    loan_duration_months: 18,
-    income: 42141.28,
-    account_balance: 9028.83,
-  },
-  {
-    loan_amount: 168150.46,
-    credit_score: 497,
-    debt_to_income_pct: 69.2,
-    years_employed: 6,
-    num_prev_loans: 10,
-    loan_duration_months: 36,
-    income: 143185.13,
-    account_balance: 28636.39,
-  },
-];
+export const presets: Loan[] = demo.presets;
+export const exampleResults = demo.results as Prediction[];
+export const modelInfo: Info = demo.info;
+export const scenarioExample = demo.scenario;
 export const record = <T>(get: (key: Key) => T) =>
   Object.fromEntries(keys.map((k) => [k, get(k)])) as Record<Key, T>;
 export const draft = (loan: Loan) => record((k) => String(loan[k] ?? ""));
@@ -75,6 +56,7 @@ export interface Version {
   version: string;
 }
 export interface Result extends Version {
+  precomputed?: boolean;
   results: Prediction[];
 }
 export interface Info extends Version {
@@ -133,18 +115,18 @@ export interface Research {
   models: ({ name: string } & Record<Metric, number>)[];
   comparison: Record<string, string | number>[];
 }
-export async function api<T>(path: string, signal: AbortSignal, body?: unknown): Promise<T> {
+async function api<T>(path: string, signal: AbortSignal, body: unknown): Promise<T> {
   const r = await fetch(`/api/${path}`, {
-    signal,
+    signal: AbortSignal.any([signal, AbortSignal.timeout(45000)]),
     cache: "no-store",
-    ...(body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : {}),
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
   });
+  if (r.status === 429)
+    throw new Error(
+      `Prediction service is busy. Retry in ${r.headers.get("Retry-After") ?? 60} seconds.`,
+    );
   if (!r.ok) {
     if (r.status === 422) {
       const first = (await r.json()).detail[0];
@@ -155,9 +137,20 @@ export async function api<T>(path: string, signal: AbortSignal, body?: unknown):
     }
     throw new Error("Service unavailable. Check the API and try again.");
   }
+  if (!r.headers.get("content-type")?.includes("application/json"))
+    throw new Error("Prediction service is starting. Please retry shortly.");
   return r.json();
 }
-export async function score(loans: Loan[], signal: AbortSignal, details = true): Promise<Result> {
+export async function score(
+  loans: Loan[],
+  signal: AbortSignal,
+  warm: () => Promise<boolean>,
+  details = true,
+): Promise<Result> {
+  const ready = await warm();
+  signal.throwIfAborted();
+  if (!ready)
+    throw new Error("Prediction service is unavailable. Retry or try a built-in example.");
   if (loans.length === 1 && details) {
     const { threshold, version, ...prediction } = await api<Prediction & Version>(
       "predict",
@@ -189,9 +182,11 @@ export function useTask<T>() {
       if (!controller.signal.aborted)
         set({
           failure:
-            e instanceof TypeError
-              ? "Connection failed. Check the service and retry."
-              : String((e as Error).message),
+            e instanceof DOMException && e.name === "TimeoutError"
+              ? "The request timed out. Please retry."
+              : e instanceof TypeError
+                ? "Connection failed. Check the service and retry."
+                : String((e as Error).message),
         });
     } finally {
       if (current.current === controller) current.current = null;

@@ -1,20 +1,22 @@
 # CreditLens · MVP architecture
 
-The [CLI](../main.py) and FastAPI use the same fitted MLP for the [MVP](PRD.md). React handles session state and local CSV processing. The [design guide](../DESIGN.md) defines presentation and interaction.
+The [CLI](../main.py) and FastAPI use the same fitted MLP for the [MVP](PRD.md). React handles session state and local CSV processing. The [design guide](DESIGN.md) defines presentation and interaction.
 
 ## System overview
 
 ```mermaid
 flowchart LR
-    CSV[Local CSV] --> UI[React + TypeScript]
-    UI -->|JSON over HTTPS| API[FastAPI + Pydantic]
+    CSV[Local CSV] --> UI[Vercel · React + TypeScript]
+    UI -->|Custom loans via /api| API[Render · Docker + FastAPI]
     API --> Score[Shared Python scoring function]
     CLI[Prediction CLI] --> Score
     Original[Original labeled CSV · 20000 loans] --> Train[Offline training and final refit]
     Train --> Model[Private mlp_pipeline.joblib]
     Samples[Synthetic sample inputs] --> UI
     Model --> Score
-    API --> Research[Saved research metrics]
+    Research[Saved research metrics] --> Export[Offline snapshot builder]
+    Score -->|Fictional examples| Export
+    Export --> UI
 ```
 
 | Layer | Responsibility |
@@ -52,17 +54,17 @@ Both prediction responses include the model version and threshold. Derive indica
 
 ## Browser state and page flows
 
-Mount the router after demo acknowledgment. Store only the acknowledgment in sessionStorage with an in-memory fallback. Keep the artifact version in API responses and display the model name in React.
+Home and Insights open directly. Require acknowledgment on the first visit to any scoring tool. Store only the acknowledgment in sessionStorage with an in-memory fallback. Keep the artifact version in API responses and display the model name in React.
 
-Keep loans and results in memory above the router. Navigation preserves state and refresh clears it. Disable duplicate submissions and discard responses for edited inputs or superseded requests.
+Keep loans and results in memory above the routes. Navigation preserves state and refresh clears it. Disable duplicate submissions and discard responses for edited inputs or superseded requests.
 
 | Page | Data flow |
 |---|---|
-| Landing Page · `/` | Open Simulator with a preset or load the [250-row sample](../examples/synthetic/predict.csv) into batch preview. Score the illustrative pair through the batch endpoint. |
+| Landing Page · `/` | Open Simulator with a preset or load the [250-row sample](../examples/synthetic/predict.csv) into batch preview. Display the precomputed pair and warm the service in the background. |
 | Simulator · `/simulator` | Score one applicant or submit two independent loans together. React outlines the lower debt-to-income and model score and the higher value on other rows. Skip ties and missing pairs. Clear highlights on edit. |
-| What-if · `/what-if` | Copy a selected loan or preset into a fixed original and editable scenario. Score both in one request to share a model version. Compare indicators and compute `100 × (scenario − original)` in percentage points. |
+| What-if · `/what-if` | Copy a selected loan or preset into a fixed original and editable scenario. Score both in one request for custom scenarios. Compare indicators and compute `100 × (scenario − original)` in percentage points. |
 | Batch Prediction · `/batch` | Keep original rows and scores separate from search, filters, sorting and pagination. Pass a copy to Simulator or What-if so returning preserves the table. |
-| Model Insights · `/insights` | Keep one route and four local tabs. Fetch research once per visit and load serving metadata independently. Preserve benchmark sorting across tab switches. |
+| Model Insights · `/insights` | Keep one route and four local tabs. Load the static research chunk and demo metadata without calling FastAPI. Preserve benchmark sorting across tab switches. |
 
 ### Model Insights aggregates
 
@@ -89,6 +91,10 @@ Expose only approved aggregates. Exclude raw records, IDs, individual scores and
 
 ## Deployment and verification
 
-Serve the React build and API under one HTTPS origin. Route `/api` to FastAPI and support direct navigation to client routes. Build the original-data artifact offline with the locked Python dependencies and mount the trusted file privately at the default path. Exclude raw datasets and all local artifacts from the public bundle. The API serves the Vite build if present at startup. During development Vite proxies /api to port 8000. Disable caching for predictions and omit request bodies and results from logs. The MVP needs no database or background queue.
+[Manual releases](deployment.md) deploy FastAPI to Render and Vite to Vercel. The Vercel proxy and local Vite proxy keep requests same-origin. Local FastAPI can still serve a prebuilt frontend. The single worker limits both prediction routes to a combined 60 submissions per rolling minute and returns 429 with Retry-After on excess. No per-client identifiers are retained.
+
+The [snapshot exporter](../scripts/build_demo.py) reuses the API validation and prediction functions. Only bundled fictional loans carry saved results. Check all eight inputs against the original before reuse. Send both sides of custom comparisons together, and always send user-uploaded batches live. Build verification rejects a changed sample CSV until its predictions are regenerated.
+
+Home and acknowledged tools share a readiness check with a 90-second deadline and a five-minute success cache. Stop probing on Insights. A valid submission waits for readiness and checks cancellation before POST. No background keep-alive runs. Predictions time out after 45 seconds and require explicit retry.
 
 Before release, verify CLI and API score parity, threshold equality, nullable inputs and failed model loading. Test paired comparisons, stale responses, CSV validation, export order and the 5,000-row limit. Measure latency and memory at that limit before accepting synchronous scoring. Run both sample journeys on desktop and mobile, including keyboard navigation and retry after failure.

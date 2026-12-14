@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, lazy, Suspense, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Layers, Menu, ScanLine, X } from "lucide-react";
@@ -6,20 +6,23 @@ import {
   github,
   number,
   pct,
-  useTask,
+  exampleResults,
+  modelInfo,
+  scenarioExample,
+  draft,
   presets,
-  score,
   riskTone,
   delta,
-  type Result,
 } from "./model";
 import { preset, useSession, type Session } from "./session";
-import { Insights } from "./Insights";
+
 import { Simulator } from "./Simulator";
 import { Batch } from "./Batch";
 import { Welcome } from "./Welcome";
 import "./style.css";
 import "./experience.css";
+
+const Insights = lazy(() => import("./Insights"));
 
 function Navigation() {
   const location = useLocation();
@@ -77,8 +80,8 @@ function Navigation() {
     </header>
   );
 }
-function Illustration({ estimate, threshold }: { estimate?: number; threshold?: number }) {
-  const tick = estimate === undefined ? -1 : Math.round(70 * estimate);
+function Illustration({ estimate, threshold }: { estimate: number; threshold: number }) {
+  const tick = Math.round(70 * estimate);
   const loan = presets[0];
   return (
     <div className="art">
@@ -95,7 +98,7 @@ function Illustration({ estimate, threshold }: { estimate?: number; threshold?: 
           <span>
             <ScanLine /> Loan 001
           </span>
-          <small>Illustrative example</small>
+          <small>Precomputed example</small>
         </div>
         <div className="gauge">
           <svg viewBox="0 0 260 140" aria-hidden="true">
@@ -113,14 +116,8 @@ function Illustration({ estimate, threshold }: { estimate?: number; threshold?: 
             ))}
           </svg>
           <div>
-            <span
-              data-risk={
-                estimate !== undefined && threshold !== undefined
-                  ? riskTone(estimate, threshold)
-                  : undefined
-              }
-            >
-              {estimate === undefined ? "—" : pct(estimate).slice(0, -1)}
+            <span data-risk={riskTone(estimate, threshold)}>
+              {pct(estimate).slice(0, -1)}
               <em>%</em>
             </span>
             <small>Estimated risk score</small>
@@ -142,17 +139,10 @@ function Illustration({ estimate, threshold }: { estimate?: number; threshold?: 
     </div>
   );
 }
-const illustration = [presets[0], { ...presets[0], debt_to_income_pct: 25 }];
+const illustration = [presets[0], scenarioExample];
 function Home({ s }: { s: Session }) {
-  const preview = useTask<Result>();
-  const load = useEffectEvent(() => {
-    preview.run((signal) => score(illustration, signal, false));
-  });
-  useEffect(() => {
-    load();
-  }, []);
-  const scores = preview.data?.results.map((p) => p.score);
-  const diff = scores ? delta(scores[0], scores[1]) : 0;
+  const scores = [exampleResults[0].score, exampleResults[presets.length].score];
+  const diff = delta(scores[0], scores[1]);
   return (
     <>
       <section className="grid hero">
@@ -182,17 +172,20 @@ function Home({ s }: { s: Session }) {
           </Link>
           <small>Fictional data only. This demo cannot approve or reject loans.</small>
         </div>
-        <Illustration estimate={scores?.[0]} threshold={preview.data?.threshold} />
+        <Illustration estimate={scores[0]} threshold={modelInfo.threshold} />
       </section>
       <section className="worked grid">
         <div>
           <small>What-if example</small>
           <h2>What changes with less debt?</h2>
           <p>
-            Lower the debt-to-income ratio from {presets[0].debt_to_income_pct}% to 25% while
-            keeping the other seven inputs fixed.
+            Lower the debt-to-income ratio from {presets[0].debt_to_income_pct}% to{" "}
+            {scenarioExample.debt_to_income_pct}% while keeping the other seven inputs fixed.
           </p>
-          <Link to="/what-if" onClick={() => s.explore(preset(0))}>
+          <Link
+            to="/what-if"
+            onClick={() => s.explore({ ...preset(0), input: draft(scenarioExample) })}
+          >
             Try What-if <ArrowRight />
           </Link>
         </div>
@@ -200,29 +193,19 @@ function Home({ s }: { s: Session }) {
           <div className="row">
             <strong>Estimated risk score</strong>
             <span className="tag">
-              <ArrowDownRight /> {scores ? `${diff.toFixed(2)} pp` : "…"}
+              <ArrowDownRight /> {`${diff.toFixed(2)} pp`}
             </span>
           </div>
-          {scores?.map((n, i) => (
+          {scores.map((n, i) => (
             <div className="barrow" key={illustration[i].debt_to_income_pct}>
               <small>{illustration[i].debt_to_income_pct}% DTI</small>
               <div className="scale">
                 <div style={{ width: pct(n) }} />
               </div>
-              <strong data-risk={preview.data && riskTone(n, preview.data.threshold)}>
-                {pct(n)}
-              </strong>
+              <strong data-risk={riskTone(n, modelInfo.threshold)}>{pct(n)}</strong>
             </div>
           ))}
-          {preview.failure && (
-            <button
-              type="button"
-              onClick={() => preview.run((signal) => score(illustration, signal, false))}
-            >
-              Retry example
-            </button>
-          )}
-          <small>Illustrative example · Difference in percentage points</small>
+          <small>Precomputed example · Difference in percentage points</small>
         </div>
       </section>
       <section className="row closing">
@@ -257,7 +240,14 @@ function App() {
     }
   });
   const s = useSession();
-  if (!accepted)
+  const pathname = useLocation().pathname.replace(/\/+$/, "") || "/";
+  const publicPage = pathname === "/" || pathname === "/insights";
+  const { warm, pause } = s.service;
+  useEffect(() => {
+    if (pathname === "/insights") pause();
+    else if (pathname === "/" || accepted) void warm();
+  }, [pathname, accepted, warm, pause]);
+  if (!publicPage && !accepted)
     return (
       <Welcome
         accept={() => {
@@ -271,7 +261,7 @@ function App() {
       />
     );
   return (
-    <BrowserRouter>
+    <>
       <Navigation />
       <main className="wrap">
         <Routes>
@@ -279,14 +269,26 @@ function App() {
           <Route path="/simulator" element={<Simulator s={s} />} />
           <Route path="/what-if" element={<Simulator s={s} what />} />
           <Route path="/batch" element={<Batch s={s} />} />
-          <Route path="/insights" element={<Insights />} />
+          <Route
+            path="/insights"
+            element={
+              <Suspense fallback={<p role="status">Opening research…</p>}>
+                <Insights />
+              </Suspense>
+            }
+          />
         </Routes>
       </main>
       <footer className="wrap">
         CreditLens · Fictional data only. This demo cannot approve or reject loans.
       </footer>
-    </BrowserRouter>
+    </>
   );
 }
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App />);
+if (root)
+  createRoot(root).render(
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>,
+  );

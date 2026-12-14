@@ -1,9 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import Papa from "papaparse";
 
 async function enter(page: Page, path: string) {
   await page.goto(path);
+  if (path !== "/" && path !== "/insights") await accept(page);
+}
+async function accept(page: Page) {
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Enter CreditLens" }).click();
 }
@@ -19,6 +22,7 @@ test("simulator, equality, changes, reset and paired comparison", async ({ page 
   await expect(page.locator(".gauge")).toContainText("87.70%");
   await fits(page);
   await page.getByText("Try Simulator").click();
+  await accept(page);
   const amount = page.getByLabel("Loan amount");
   await expect(page.locator(".requiredMark")).toHaveCount(5);
   await expect(amount).toHaveValue("41332.67");
@@ -97,11 +101,15 @@ test("simulator, equality, changes, reset and paired comparison", async ({ page 
 test("portfolio stays ordered on export and preserves filtered state", async ({ page }) => {
   await enter(page, "/");
   await page.getByText("Explore sample portfolio").click();
+  await accept(page);
   await expect(page.getByRole("status")).toContainText("250 valid");
   await fits(page);
-  const request = page.waitForRequest("**/api/predict/batch");
+  const posts: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST") posts.push(r.url());
+  });
   await page.getByText("Run batch prediction").click();
-  expect(Object.keys((await request).postDataJSON().loans[0])).toHaveLength(8);
+  await expect(page.getByText(/Precomputed example/)).toBeVisible();
   await expect(page.getByRole("status")).toContainText("250 loans scored");
   const totals = await page.locator(".stats").innerText();
   await page.getByRole("combobox", { name: "Class" }).click();
@@ -128,6 +136,7 @@ test("portfolio stays ordered on export and preserves filtered state", async ({ 
   await page.locator(".loans a").nth(1).click();
   await page.getByText("Run comparison").click();
   await expect(page.locator(".pair")).toContainText(score);
+  expect(posts).toEqual([]);
   await page.goBack();
   await page.reload();
   await expect(page.locator(".loans")).toHaveCount(0);
@@ -135,7 +144,7 @@ test("portfolio stays ordered on export and preserves filtered state", async ({ 
 test("insights, sorting and navigation", async ({ page }) => {
   let requests = 0;
   page.on("request", (r) => {
-    if (r.url().endsWith("/api/benchmark")) requests++;
+    if (r.url().includes("/api/")) requests++;
   });
   await enter(page, "/insights");
   const tabs = page.getByRole("tab");
@@ -162,6 +171,14 @@ test("insights, sorting and navigation", async ({ page }) => {
   await expect(panel).toContainText("222 loans");
   await expect(panel).toContainText("79 loans");
   await expect(panel.locator("polyline")).toHaveCount(4);
+  const sources = panel.locator(".sources a");
+  await expect(sources).toHaveCount(2);
+  for (const link of await sources.all()) {
+    const href = await link.getAttribute("href");
+    expect(href).toContain("/blob/main/notebook/");
+    const filename = href?.split("/").pop();
+    expect(existsSync(`../notebook/${filename}`), `Missing notebook: ${filename}`).toBe(true);
+  }
   await fits(page);
   await tabs.last().press("ArrowLeft");
   await page.keyboard.press("Enter");
@@ -179,7 +196,7 @@ test("insights, sorting and navigation", async ({ page }) => {
   await page.keyboard.press("Space");
   await tabs.nth(2).click();
   await expect(page.locator("tbody tr").first()).toContainText("LightGBM");
-  expect(requests).toBe(1);
+  expect(requests).toBe(0);
   await expect(page.getByText("20,000 training rows", { exact: false })).toBeVisible();
   await fits(page);
   const menu = page.getByRole("button", { name: "Menu" });
@@ -191,6 +208,7 @@ test("insights, sorting and navigation", async ({ page }) => {
 });
 test("retry and discard an outdated response", async ({ page }) => {
   await enter(page, "/simulator");
+  await page.getByLabel("Credit score").fill("654");
   await page.route("**/api/predict", (route) => route.abort(), { times: 1 });
   await page.getByText("Run prediction").click();
   await page.getByText("Retry", { exact: true }).click();
@@ -228,30 +246,11 @@ test("file import, validation, row IDs and live source", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("Too many rows");
   await upload([header, ...Array(5000).fill(row)].join("\n"));
   await expect(page.getByText(/Ignored columns/)).toContainText("extra");
+  const request = page.waitForRequest("**/api/predict/batch");
   await page.getByText("Run batch prediction").click();
+  expect(Object.keys((await request).postDataJSON().loans[0])).toHaveLength(8);
   await expect(page.getByRole("status")).toContainText("5000 loans scored");
   await expect(page.locator(".loans summary").first()).toHaveText("001");
-  await page.goto("/mockup");
-  await expect(page.locator("aside .number")).toContainText("87.7");
-});
-
-test("diagnostics are optional and retries are independent", async ({ page }) => {
-  const response = await page.request.get("/api/benchmark");
-  const { models, comparison, source } = await response.json();
-  await page.route("**/api/benchmark", (route) =>
-    route.fulfill({ json: { models, comparison, source } }),
-  );
-  await page.route("**/api/benchmark", (route) => route.abort(), { times: 1 });
-  await page.route("**/api/model/info", (route) => route.abort(), { times: 1 });
-  await enter(page, "/insights");
-  await page.getByText("Retry benchmark").click();
-  await expect(page.getByText(/Data unavailable/)).toBeVisible();
-  await page.getByRole("button", { name: /Retry metadata/ }).click();
-  await expect(page.getByText(/20,000 training rows/)).toBeVisible();
-  await page.getByRole("tab", { name: "Evaluation" }).click();
-  await expect(page.getByText(/Data unavailable/)).toBeVisible();
-  await page.getByRole("tab", { name: "Benchmark" }).click();
-  await expect(page.locator("tbody tr")).toHaveCount(10);
 });
 
 test("EDA selectors, pointer guide and optional missing-field table", async ({ page }) => {

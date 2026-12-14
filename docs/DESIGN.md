@@ -1,6 +1,6 @@
 # CreditLens · Product design guide
 
-Use this guide for the [five MVP pages](docs/PRD.md). The [HTML mockup](mockups/index.html) illustrates the visual direction. Its Playground is an interaction study served at `/mockup` that calls the same prediction API. Use the active model for all results.
+Use this guide for the [five MVP pages](PRD.md). The [React app](../frontend/src/) uses the active model for all predictions.
 
 ## Visual language
 
@@ -69,7 +69,7 @@ Lead results with four summary values, then a histogram and class breakdown. Lab
 
 ### Model Insights
 
-Keep one page title, a compact “Serving model” summary and a single tablist. The active panel starts with the dataset split and size, one finding in plain English and a chart with its supporting counts. End with a short interpretation and a notebook link. Keep benchmark thresholds visually separate from the live threshold.
+Keep one page title, a compact “Demo model” summary and a single tablist. The active panel starts with the dataset split and size, one finding in plain English and a chart with its supporting counts. End with a short interpretation and a notebook link. Keep benchmark thresholds visually separate from the refit threshold.
 
 | Tab | Presentation |
 |---|---|

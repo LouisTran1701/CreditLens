@@ -1,8 +1,6 @@
 import { test, expect } from "@playwright/test";
 test("feature cutoffs, importance and synchronized ranking", async ({ page }) => {
   await page.goto("/insights");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Enter CreditLens" }).click();
   const tab = async (name: string) => {
     await page.getByRole("tab", { name }).click();
     await expect(page.locator("body")).toBeVisible();

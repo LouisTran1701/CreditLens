@@ -24,7 +24,7 @@ The MVP excludes accounts, persistent history, lending decisions, policy simulat
 
 First-time visitors can understand what CreditLens does and try it without preparing data.
 
-- Serve the page at `/`. Introduce loan risk scoring with a short headline and a preview of a fictional loan and its estimated score. Label the preview as illustrative and fetch both example scores from the live prediction API.
+- Serve the page at `/`. Introduce loan risk scoring with a short headline and a preview of a fictional loan and its estimated score. Label the preview as illustrative and bundle both example scores from the trusted MLP.
 - Under “A clearer view of credit risk.”, make **Behind the model** the first action and link it to Model Insights. **Try Simulator** opens a fictional preset. Offer **Explore sample portfolio** to open Batch Prediction with the 250-row sample ready for review.
 - Show how a user can inspect a loan, change one input in What-if and compare the two scores. Link to What-if, Model Insights and the GitHub repository.
 - Keep the fictional-data notice next to the demo actions. Explain that the demo is for exploration only and cannot approve or reject loans.
@@ -43,7 +43,7 @@ An analyst can score a single loan without preparing a file.
 
 **Acceptance check.** A sample scored through the app matches the CLI label and score within numerical tolerance using the same model. A missing required value blocks submission and identifies the field.
 
-Require an explicit acknowledgment before entering any app page. Explain that this project demo cannot estimate real-world default probabilities. Use green, yellow and red for low, near-threshold and high scores. The yellow band includes scores within five percentage points of the threshold.
+Require acknowledgment once per session before entering a scoring tool. Home and Model Insights open directly. Explain that this project demo cannot estimate real-world default probabilities. Use green, yellow and red for low, near-threshold and high scores. The yellow band includes scores within five percentage points of the threshold.
 
 ### 3. What-if
 
@@ -78,13 +78,17 @@ A reviewer can follow the evidence from data exploration to model errors within 
 | Benchmark | **Why the MLP?** Sort all [ten classifiers](../results/metrics/) by accuracy, F1, ROC-AUC or PR-AUC. Synchronize the ranking chart and table with the selected metric. Explain stratified five-fold validation and threshold selection by out-of-fold accuracy. Discuss the trade-off between the MLP's leading accuracy and LightGBM's higher average precision. |
 | Evaluation | **Which errors remain?** At the research MLP threshold of 0.54, show the confusion matrix, precision, recall and errors by total risk points. Compare MLP and Random Forest ROC and precision-recall curves. Explain missed defaults and false alarms with examples from the bands. Show the ten leading engineered features by permutation importance on the pre-refit holdout. |
 
-Label exploration as training data (16,000 loans) and evaluation as the pre-refit holdout (4,000). Show the serving model name and threshold separately for the MLP refitted on 20,000 loans. Calibration, fairness and external validity remain unverified. Uploaded loans never change research results.
+Label exploration as training data (16,000 loans) and evaluation as the pre-refit holdout (4,000). Show the demo snapshot model name and threshold separately for the MLP refitted on 20,000 loans. Calibration, fairness and external validity remain unverified. Uploaded loans never change research results.
 
 **Acceptance check.** All four tabs work by keyboard and on mobile. Sorting preserves model identities. The confusion matrix totals 4,000 loans and the bands account for all 185 false positives and 283 false negatives. A missing chart has an explicit unavailable state.
+
+## Public demo
+
+Home and acknowledged scoring tools warm the service in the background. Insights loads only bundled data. Serve unchanged examples, the 25% DTI scenario and the sample portfolio from versioned predictions. Label the result source. Score both sides of a custom comparison together. Always send uploaded portfolios through the live API after explicit submission. A delayed or unavailable service must leave samples usable.
 
 ## Shared release criteria
 
 - Use the loaded model's threshold. A score equal to or above it receives class 1. Describe scores as model estimates for exploration only. Never present approval or rejection advice.
 - Ask users to supply fictional data only. Keep records in memory, exclude loan contents from logs and clear client data on refresh. Do not retain uploaded files or predictions on the server after processing.
-- Support keyboard use and mobile layouts following the [design guide](../DESIGN.md). Show progress during requests, prevent duplicate submissions and preserve inputs for retry after failure.
+- Support keyboard use and mobile layouts following the [design guide](DESIGN.md). Show progress during requests, prevent duplicate submissions and preserve inputs for retry after failure.
 - Before release, complete both scoring journeys on desktop and mobile, verify a 5,000-row batch and confirm that empty and oversized files fail with actionable messages.

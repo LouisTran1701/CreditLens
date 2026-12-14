@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>CreditLens</title>
+  <rect width="64" height="64" rx="16" fill="#fffcfa"/>
+  <g stroke="#17191c" stroke-width="3.8">
+    <ellipse cx="24" cy="32" rx="15" ry="21" transform="rotate(30 24 32)" fill="#fbe1d1"/>
+    <ellipse cx="40" cy="32" rx="15" ry="21" transform="rotate(30 40 32)" fill="none"/>
+  </g>
+</svg>
