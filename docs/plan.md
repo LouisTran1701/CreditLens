@@ -45,7 +45,7 @@
 
 **Nghiệm thu** — Từ `/simulator`, chạy một preset và đối chiếu với CLI. Thử thiếu trường, sửa khi đang tải và retry sau lỗi mạng.
 
-- [x] Yêu cầu xác nhận giới hạn của demo khi mở app, kèm chuyển động logo. Đánh dấu trường bắt buộc bằng sao đỏ. Dùng xanh, vàng và đỏ cho điểm, với vùng vàng cách ngưỡng tối đa 5 điểm phần trăm.
+- [x] Yêu cầu xác nhận giới hạn của demo khi mở công cụ dự đoán lần đầu, kèm chuyển động logo. Đánh dấu trường bắt buộc bằng sao đỏ. Dùng xanh, vàng và đỏ cho điểm, với vùng vàng cách ngưỡng tối đa 5 điểm phần trăm.
 
 ## Phase 3 · Simulator hai hồ sơ và What-if
 
@@ -69,7 +69,7 @@
 
 ## Phase 5 · Model Insights và Landing Page
 
-- [x] Tại `/insights`, tải riêng benchmark và metadata model đang chạy. Cho sort 10 model theo accuracy, F1, ROC-AUC và PR-AUC. Giải thích lựa chọn MLP, quá trình 8 input → 7 phép đo → 19 feature, cutoffs theo fold và threshold từ dự đoán ngoài fold.
+- [x] Tại `/insights`, dùng benchmark và metadata từ JSON tĩnh. Cho sort 10 model theo accuracy, F1, ROC-AUC và PR-AUC. Giải thích lựa chọn MLP, quá trình 8 input → 7 phép đo → 19 feature, cutoffs theo fold và threshold từ dự đoán ngoài fold.
 - [x] Minh họa accuracy MLP từ 82,90% lên 88,30% trên holdout nghiên cứu 4.000 dòng. Phân biệt kết quả đánh giá trước khi refit với model phục vụ inference đã fit lại trên 20.000 dòng gốc. Nêu giới hạn calibration, fairness và kiểm chứng bên ngoài. Liên kết tới notebook.
 - [x] Tại `/`, thêm tiêu đề, hồ sơ minh họa có nhãn, lưu ý chỉ dùng dữ liệu giả lập và không đưa ra quyết định tín dụng. Thêm ví dụ What-if, link Model Insights và GitHub.
 - [x] Nối **Try Simulator** với preset và **Explore sample portfolio** với preview 250 dòng. Dùng lại luồng nạp dữ liệu từ Phase 2 và 4.
@@ -97,30 +97,14 @@ Giữ 5 trang MVP. Tham khảo bản nguồn báo cáo local `report/latex/loan_
 
 **Nghiệm thu** — Cả 4 tab hoạt động trong một trang, giữ nguyên 5 mục trang của MVP. Ma trận có TN 2.268, FP 185, FN 283, TP 1.264. Hai CTA trang chủ vẫn mở đúng dữ liệu trên desktop và mobile.
 
-## Phase 6 · Docker và triển khai trên Render
+## Phase 6 · Vercel và Render Free
 
-**Mục tiêu** — Một Render Web Service phục vụ cả 5 trang React và FastAPI trên cùng URL HTTPS. Dùng model gốc đã refit, chỉ nhận hồ sơ giả lập. Không train lại trên Render.
-
-### 6.1 · Đóng gói và chạy thử
-
-- [ ] Tạo `Dockerfile` nhiều giai đoạn. Build React bằng `npm ci` và `npm run build` trong `frontend/`. Dùng Python 3.14 và `uv sync --frozen --no-dev` cho runtime. Kiểm tra thư viện hệ thống cần cho LightGBM.
-- [ ] Chỉ copy mã cần chạy, `frontend/dist`, dữ liệu mẫu cần thiết và kết quả nghiên cứu tổng hợp. Tạo `.dockerignore` loại `data/`, `models/`, `*.joblib`, `*.b64`, `.env*`, report, notebook, Git và môi trường local. [Render có thể đưa Secret Files vào thư mục build](https://render.com/docs/docker), tránh dùng `COPY . .`.
-- [ ] Chạy Uvicorn bằng user không có quyền root. Dùng entrypoint mở rộng biến môi trường với `exec uvicorn api.main:app --host 0.0.0.0 --port "${PORT:-8000}" --no-access-log` trong môi trường Python đã cài dependencies.
-- [ ] Cho phép cấu hình đường dẫn model lúc khởi động, giữ mặc định local. Build bằng `docker build -t creditlens .`, chạy với model mount chỉ đọc. Kiểm tra image không chứa model, dữ liệu gốc hoặc secrets.
-
-### 6.2 · Cấu hình Render và CI
-
-- [ ] Xác minh quyền triển khai model và công bố số liệu tổng hợp trước khi mở demo. Tạo [Web Service](https://render.com/docs/web-services) từ repo GitHub, chọn Docker, thư mục gốc repo và health check `/api/health`.
-- [ ] Lưu bản Base64 của artifact tin cậy dưới dạng [Secret File](https://render.com/docs/configure-environment-variables) `mlp_pipeline.joblib.b64`. Khi container chạy, đọc từ `/etc/secrets/`, giải mã vào file tạm riêng và kiểm tra SHA-256 với digest cấu hình riêng trước khi load Joblib. Giữ kiểm tra nguồn model hiện có. Nếu thiếu file hoặc sai hash, dừng khởi động. Không in nội dung secret ra log.
-- [ ] Thêm GitHub Actions cho PR và push. Chạy test Python với fixture, lint, test và build frontend, sau đó build Docker image không cần model riêng tư. Khi CI chạy ổn định, bật [After CI Checks Pass](https://render.com/docs/deploys) trên nhánh triển khai.
-
-### 6.3 · Nghiệm thu bản public
-
-- [ ] Kiểm tra HTTPS, mở trực tiếp và refresh cả 5 route. Đối chiếu `/api/model/info` với version và threshold local. Xác nhận health chỉ trả thành công khi model sẵn sàng.
-- [ ] Thử hai hành trình từ Landing Page trên desktop và mobile. So sánh một dự đoán với CLI, export đủ 250 dòng, kiểm tra 4 tab Model Insights và xác nhận log không chứa hồ sơ.
-- [ ] Đo cold start, độ trễ và bộ nhớ với batch 5.000 dòng trên Render. Kiểm tra sau restart, ghi lại cách khôi phục bản deploy và model tương thích nếu có lỗi.
-
-**Nghiệm thu** — Từ cửa sổ ẩn danh, người xem mở được URL công khai và hoàn thành cả hai luồng mẫu. Kết quả khớp local sau restart. Ghi URL và phiên bản đã kiểm tra vào README.
+- [x] Home và Insights mở trực tiếp. Ví dụ, 3 preset, kịch bản What-if và 250 hồ sơ mẫu dùng kết quả tính sẵn từ MLP gốc. Chỉ gửi yêu cầu dự đoán khi nhập dữ liệu tùy chỉnh hoặc upload CSV riêng.
+- [x] Chờ health check ở Home và công cụ dự đoán. Hỗ trợ retry và huỷ kết quả khi thay đổi input. Kiểm tra bằng Playwright khi chặn hoàn toàn API.
+- [x] Docker riêng cho FastAPI. Kiểm tra SHA-256 của model trước khi load, giới hạn tần suất, chạy một worker không có quyền root. Kiểm thử local trên Linux ARM64 và AMD64.
+- [x] Cấu hình Vercel rewrites và [hướng dẫn deploy thủ công](deployment.md). Tạm hoãn CI/CD.
+- [ ] Deploy Render Free với model riêng tư, xác nhận phiên bản, latency và bộ nhớ với 5.000 dòng.
+- [ ] Deploy Vercel, kiểm tra 5 route, cold start và luồng mẫu trên production rồi thêm URL vào README.
 
 ## Kiểm chứng trên máy local · 14/12/2026
 

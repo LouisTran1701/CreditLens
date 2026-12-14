@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="432" viewBox="0 0 1080 432" role="img">
+  <title>How CreditLens turns research into the public demo</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#526177"/></marker>
+    <style>
+      text {font: 18px Arial, sans-serif; fill:#172c45; text-anchor:middle}
+      .title {font-weight: bold; font-size:21px}
+      .label {font-size:16px; letter-spacing:1.6px; font-weight:bold; fill:#923617}
+      .line {stroke:#526177; stroke-width:2; fill:none; marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#fffcfa"/>
+  <text class="label" x="167" y="39">RESEARCH</text>
+  <text class="label" x="540" y="39">SAVED OUTPUTS</text>
+  <text class="label" x="913" y="39">INTERACTIVE DEMO</text>
+  <g transform="translate(22 66)">
+    <rect width="290" height="84" rx="12" fill="#e5eff8"/>
+    <text class="title" x="145" y="34">Feature analysis</text>
+    <text x="145" y="62">Training fit and holdout</text>
+  </g>
+  <g transform="translate(395 66)">
+    <rect width="290" height="84" rx="12" fill="#fce3d2"/>
+    <text class="title" x="145" y="34">Feature evidence</text>
+    <text x="145" y="62">Cutoffs and importance</text>
+  </g>
+  <g transform="translate(768 66)">
+    <rect width="290" height="84" rx="12" fill="#e7f3ee"/>
+    <text class="title" x="145" y="34">Vercel · React</text>
+    <text x="145" y="62">Bundled charts and labels</text>
+  </g>
+  <path class="line" d="M312 108H391"/>
+  <path class="line" d="M685 108H764"/>
+  <g transform="translate(22 195)">
+    <rect width="290" height="84" rx="12" fill="#e5eff8"/>
+    <text class="title" x="145" y="34">Model comparison</text>
+    <text x="145" y="62">10 classifiers on 4,000 loans</text>
+  </g>
+  <g transform="translate(395 195)">
+    <rect width="290" height="84" rx="12" fill="#fce3d2"/>
+    <text class="title" x="145" y="34">Research metrics</text>
+    <text x="145" y="62">Scores and error counts</text>
+  </g>
+  <g transform="translate(768 195)">
+    <rect width="290" height="84" rx="12" fill="#e7f3ee"/>
+    <text class="title" x="145" y="34">Static JSON → React</text>
+    <text x="145" y="62">Benchmark and evaluation</text>
+  </g>
+  <path class="line" d="M312 237H391"/>
+  <path class="line" d="M685 237H764"/>
+  <g transform="translate(22 324)">
+    <rect width="290" height="84" rx="12" fill="#e5eff8"/>
+    <text class="title" x="145" y="34">Selected MLP</text>
+    <text x="145" y="62">Refit on all 20,000 loans</text>
+  </g>
+  <g transform="translate(395 324)">
+    <rect width="290" height="84" rx="12" fill="#fce3d2"/>
+    <text class="title" x="145" y="34">Private model bundle</text>
+    <text x="145" y="62">Pipeline and threshold</text>
+  </g>
+  <g transform="translate(768 324)">
+    <rect width="290" height="84" rx="12" fill="#e7f3ee"/>
+    <text class="title" x="145" y="34">Render · FastAPI</text>
+    <text x="145" y="62">Edited loans and uploads</text>
+  </g>
+  <path class="line" d="M312 366H391"/>
+  <path class="line" d="M685 366H764"/>
+  <path class="line" d="M167 279V320"/>
+</svg>

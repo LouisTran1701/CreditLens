@@ -69,7 +69,7 @@ Lead results with four summary values, then a histogram and class breakdown. Lab
 
 ### Model Insights
 
-Keep one page title, a compact “Serving model” summary and a single tablist. The active panel starts with the dataset split and size, one finding in plain English and a chart with its supporting counts. End with a short interpretation and a notebook link. Keep benchmark thresholds visually separate from the live threshold.
+Keep one page title, a compact “Demo model” summary and a single tablist. The active panel starts with the dataset split and size, one finding in plain English and a chart with its supporting counts. End with a short interpretation and a notebook link. Keep benchmark thresholds visually separate from the refit threshold.
 
 | Tab | Presentation |
 |---|---|
