@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import Papa from "papaparse";
 
 async function enter(page: Page, path: string) {
@@ -162,6 +162,14 @@ test("insights, sorting and navigation", async ({ page }) => {
   await expect(panel).toContainText("222 loans");
   await expect(panel).toContainText("79 loans");
   await expect(panel.locator("polyline")).toHaveCount(4);
+  const sources = panel.locator(".sources a");
+  await expect(sources).toHaveCount(2);
+  for (const link of await sources.all()) {
+    const href = await link.getAttribute("href");
+    expect(href).toContain("/blob/main/notebook/");
+    const filename = href?.split("/").pop();
+    expect(existsSync(`../notebook/${filename}`), `Missing notebook: ${filename}`).toBe(true);
+  }
   await fits(page);
   await tabs.last().press("ArrowLeft");
   await page.keyboard.press("Enter");
@@ -231,8 +239,6 @@ test("file import, validation, row IDs and live source", async ({ page }) => {
   await page.getByText("Run batch prediction").click();
   await expect(page.getByRole("status")).toContainText("5000 loans scored");
   await expect(page.locator(".loans summary").first()).toHaveText("001");
-  await page.goto("/mockup");
-  await expect(page.locator("aside .number")).toContainText("87.7");
 });
 
 test("diagnostics are optional and retries are independent", async ({ page }) => {

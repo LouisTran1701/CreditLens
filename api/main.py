@@ -145,11 +145,6 @@ def create_app(path: Path = DEFAULT_ARTIFACT_PATH):
         )
 
     if (DIST / "index.html").exists():
-
-        @app.get("/mockup", include_in_schema=False)
-        def mockup():
-            return FileResponse(BASE_DIR / "mockups/index.html")
-
         app.mount("/assets", StaticFiles(directory=DIST / "assets"))
 
         @app.get("/", include_in_schema=False)

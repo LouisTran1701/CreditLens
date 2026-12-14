@@ -86,5 +86,5 @@ Label exploration as training data (16,000 loans) and evaluation as the pre-refi
 
 - Use the loaded model's threshold. A score equal to or above it receives class 1. Describe scores as model estimates for exploration only. Never present approval or rejection advice.
 - Ask users to supply fictional data only. Keep records in memory, exclude loan contents from logs and clear client data on refresh. Do not retain uploaded files or predictions on the server after processing.
-- Support keyboard use and mobile layouts following the [design guide](../DESIGN.md). Show progress during requests, prevent duplicate submissions and preserve inputs for retry after failure.
+- Support keyboard use and mobile layouts following the [design guide](DESIGN.md). Show progress during requests, prevent duplicate submissions and preserve inputs for retry after failure.
 - Before release, complete both scoring journeys on desktop and mobile, verify a 5,000-row batch and confirm that empty and oversized files fail with actionable messages.

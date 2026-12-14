@@ -1,150 +1,143 @@
-# Loan Default Prediction
+# CreditLens
 
-An end-to-end tabular machine learning pipeline for **loan default risk prediction**, featuring EDA-driven feature engineering, fold-safe supervised risk cutoffs, and a systematic benchmark across **10 classification models** evaluated with Stratified 5-Fold Cross-Validation and out-of-fold decision thresholds.
+**A clearer view of credit risk.**
 
-## Key Highlights
+CreditLens is a React and FastAPI app for exploring how a loan default model responds to changes in a fictional application. Compare two applicants, test a change to one loan, or score a CSV portfolio. **Behind the model** connects the interactive charts to the notebooks and results behind a ten-model benchmark.
 
-- **Informative Missingness & Anomaly Detection:** Identified domain-meaningful missingness patterns (`account_balance`, `years_employed`, `income`) and synthetic anomalies (`years_employed > age`) during EDA, encoding them as explicit binary indicators.
-- **Fold-Safe Risk Cutoffs (`risk_indicators_19`):** Learned supervised threshold cutoffs on 7 gridded loan measurements (`credit_score`, `debt_to_income_pct`, `years_employed`, `num_prev_loans`, `loan_duration_months`, `loan_to_income`, `loan_to_balance`) strictly inside training folds to prevent data leakage.
-- **Significant Gain Over Raw Features:** Adding `risk_indicators_19` boosted holdout test accuracy across all evaluated models — for example, lifting the **Neural Network (MLP)** from **0.8290 → 0.8830** (+216 additional correct predictions on the 4,000-row holdout set).
-- **Comprehensive 10-Model Benchmark:** Evaluated linear, distance-based, margin-based, bagging, boosting, and neural architectures on identical 80/20 stratified splits (`random_state=42`).
+[Quick start](#quick-start) · [Model results](#model-results) · [Data dictionary](docs/data_dictionary.md) · [Architecture](docs/architecture.md)
 
-## Model Benchmark (Holdout Test Set)
+> **Educational demo.** Use fictional inputs only. The scores have not been validated as real-world default probabilities. Do not use them to make lending decisions.
 
-All models below are evaluated on the 20% stratified holdout set (4,000 samples) using out-of-fold probability thresholds:
+![CreditLens Simulator showing a fictional loan, an 87.70% model score and the 54% classification threshold](docs/images/simulator.png)
 
-| Model | Feature Mode | Best Threshold | ROC-AUC | PR-AUC | F1 | Accuracy |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Neural Network (MLP)** | `risk_indicators_19` | 0.54 | **0.8753** | 0.8146 | **0.8438** | **0.8830** |
-| **Decision Tree** | `risk_indicators_19` | 0.51 | 0.8717 | 0.8124 | 0.8300 | 0.8715 |
-| **Logistic Regression** | `risk_indicators_19` | 0.47 | 0.8711 | 0.8183 | 0.8261 | 0.8682 |
-| **AdaBoost** | `risk_indicators_19` | 0.49 | 0.8697 | 0.8125 | 0.8132 | 0.8600 |
-| **Support Vector Machine (SVM)** | `risk_indicators_19` | 0.43 | 0.8692 | 0.8112 | 0.8271 | 0.8692 |
-| **CatBoost** | `risk_indicators_19` | 0.47 | 0.8689 | 0.8168 | 0.8386 | 0.8788 |
-| **XGBoost** | `risk_indicators_19` | 0.49 | 0.8687 | 0.8169 | 0.8364 | 0.8780 |
-| **Random Forest** | `risk_indicators_19` | 0.44 | 0.8683 | 0.8120 | 0.8390 | 0.8790 |
-| **LightGBM** | `risk_indicators_19` | 0.47 | 0.8679 | **0.8188** | 0.8354 | 0.8765 |
-| **K-Nearest Neighbors (KNN)** | `risk_indicators_19` | 0.43 | 0.8573 | 0.7885 | 0.8256 | 0.8680 |
+## Explore the app
 
-## Project Structure
+| View | What you can do |
+| --- | --- |
+| Simulator | Score a preset or enter eight loan fields. Add a second applicant and select a comparison row to see what the difference means. |
+| What-if | Edit a copy, review the changed inputs and compare scores in percentage points. The original loan stays fixed. |
+| Batch Prediction | Try the [250-loan sample](examples/synthetic/predict.csv) or upload 1–5,000 rows. Filter, sort, inspect a loan and export all results in input order. |
+| Behind the model | Explore 12 numerical features and seven fields with missing values. Inspect learned cutoffs, compare classifiers and examine holdout errors. |
 
-```text
-loan-default-prediction/
-├── data/                   # Local datasets (excluded from Git)
-├── docs/data_dictionary.md # MLP input and output fields
-├── frontend/               # React, TypeScript and Vite web app
-├── api/                    # FastAPI scoring and research endpoints
-├── examples/synthetic/     # Fictional sample inputs and test fixtures
-├── scripts/                # Reproducible sample data generator
-├── notebook/               # Ordered EDA, feature engineering, per-model, and comparison notebooks
-│   ├── utils/              # Experimental preprocessing and diagnostic plots
-│   ├── 1_eda_preprocessing.ipynb
-│   ├── 2_feature_engineering.ipynb
-│   ├── 3a–3e_*.ipynb       # Decision Tree, KNN, Random Forest, SVM, Neural Network
-│   ├── 4a–4g_*.ipynb       # XGBoost, CatBoost, LightGBM, Logistic Regression, AdaBoost
-│   └── 5_model_comparison.ipynb
-├── src/                    # Reusable pipeline modules
-│   ├── config.py           # Paths, split settings and MLP parameters
-│   ├── schema.py           # Input validation
-│   ├── data.py             # CSV loading, splitting and prediction export
-│   ├── features.py         # Supervised risk indicators
-│   ├── evaluation.py       # CV, thresholds, metrics and reports
-│   ├── training.py         # MLP training, tuning and artifact export
-│   └── inference.py        # Artifact loading and batch scoring
-├── models/                 # Serialized model artifacts (generated by `main.py train`)
-├── results/
-│   ├── metrics/            # Per-model JSON evaluation metrics (OOF & holdout test)
-│   ├── refit_comparison.csv
-│   └── insights.json       # Aggregate statistics for Model Insights
-├── main.py                 # CLI for 10-model benchmark summary, MLP training, and inference
-└── pyproject.toml          # Project dependencies managed with uv
-```
+**Try one change.** Run Example 01 in Simulator, open **What-if scenario**, change debt-to-income from 39.3% to 25% and run the comparison. With the project MLP, the score falls from 87.70% to 12.14%, a difference of −75.56 percentage points. This illustrates the model's response to one input. It does not establish a causal effect.
 
-## Quick Start
+## Quick start
 
-This project uses [`uv`](https://docs.astral.sh/uv/) for fast, reproducible environment management.
+### Explore the public repository
 
-**Training uses a single classifier, the MLP.** The [pipeline](src/training.py) uses LightGBM stumps only to learn feature cutoffs within each training fold. The MLP produces the default probabilities. Running `train --tune` compares six MLP configurations.
-
-The [notebooks](notebook/) contain the ten-model comparison. The `summary` command reads the saved benchmark metrics without training any models.
-
+Use [uv](https://docs.astral.sh/uv/) with Python 3.14. The summary reads the [saved metrics](results/metrics/) and runs without training or access to private files.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/LouisTran1701/CreditLens.git
 cd CreditLens
-
-# 2. Install dependencies
-uv sync
-
-# 3. Print the 10-model benchmark summary table
+uv sync --locked
 uv run python main.py summary
+```
 
-# 4. Skip if you already have the trusted original-data models/mlp_pipeline.joblib.
-# Otherwise put the original labeled CSV in data/ before running this step.
+You can also browse the [EDA notebook](notebook/1_eda_preprocessing.ipynb), [feature engineering](notebook/2_feature_engineering.ipynb) and [model comparison](notebook/5_model_comparison.ipynb) directly on GitHub.
+
+**Data availability.** The original loan records and trained model are private. The public clone supports benchmark summaries, frontend builds and tests. Starting the prediction API requires the original labeled CSV or a trusted model bundle trained on it. Synthetic data is used only for sample inputs and tests.
+
+### Run the app locally
+
+Use Node.js 24 and npm for the [frontend](frontend/). If you have the original labeled CSV, place it at `data/loan_dataset.csv` and run the training command below. Skip training if you already have the trusted project bundle at `models/mlp_pipeline.joblib`. Only load Joblib files from a trusted source.
+
+```bash
 uv run python main.py train
+```
 
-# 5. Score the 250 fictional inputs using the default original-data MLP
-uv run python main.py predict --input examples/synthetic/predict.csv --output results/sample_predictions.csv
+Build the frontend before starting FastAPI so it can serve all five React routes.
 
-# 6. Build with Node 24 and start the app and API together
+```bash
 npm ci --prefix frontend
 npm run build --prefix frontend
 uv run uvicorn api.main:app --no-access-log
-
 ```
 
-Open [CreditLens](http://127.0.0.1:8000/), [model metadata](http://127.0.0.1:8000/api/model/info) or [Swagger](http://127.0.0.1:8000/docs). Use fictional inputs only. The app is for exploration and cannot approve or reject loans. For live frontend editing run `npm run dev --prefix frontend` beside the API.
+Open [CreditLens](http://127.0.0.1:8000/) and accept the demo notice. The same server provides [API documentation](http://127.0.0.1:8000/docs) and [model metadata](http://127.0.0.1:8000/api/model/info). For live frontend editing, run `npm run dev --prefix frontend` in a second terminal.
 
-The serving bundle is refit on all 20,000 original labeled rows after evaluation. Both the default CLI and the API check the training fingerprint. Rebuild older artifacts lacking metadata from the byte-identical original CSV. A public clone without the original data or a trusted private bundle supports development tests and benchmark summaries. It cannot serve predictions. Never load untrusted Joblib files.
+### Score a CSV from the command line
 
-Run `uv run python -m unittest discover -s tests -v`, `npm run lint --prefix frontend` and `npm test --prefix frontend`. Run `npm run e2e --prefix frontend` with Chrome installed and the built app running on port 8000.
-
-> **Note:** Running the additional gradient boosting and SHAP notebooks (`notebook/4a–4b`, `notebook/2_feature_engineering.ipynb`) additionally requires `xgboost`, `catboost`, `shap`, and `jupyter`.
-
-### Model Insights
-
-Open [Model Insights](http://127.0.0.1:8000/insights) to explore the training split, compare engineered features, sort the ten classifiers and review pre-refit holdout errors. The optional [research aggregates](results/insights.json) contain no loan records or individual scores. Rebuild them with `uv run python -m scripts.build_insights` using the original labeled CSV. See [model and dataset choices](docs/architecture.md#model-insights-aggregates).
-
-The interactive credit-score demo and permutation importance use a separate [feature evidence file](frontend/src/featureEvidence.json). Regenerate it with `uv run python -m scripts.build_feature_evidence` using the original labeled CSV, then rebuild the frontend.
-
-### Data Availability
-
-The original dataset is excluded from this repository because permission to share it publicly has not been confirmed. Per-loan prediction exports in `results/*_predictions.csv` are generated locally and ignored by Git.
-
-The [test fixture](examples/synthetic/train.csv) and [sample inputs](examples/synthetic/predict.csv) are generated independently of the original dataset. The benchmark table above reports results on the original data only. See the [data dictionary](docs/data_dictionary.md) for units, missing values and output labels.
-
-The EDA and benchmark notebooks use the full research schema. To rerun them with compatible data, place the labeled and unlabeled CSVs in `data/`, preferably as `loan_dataset.csv` and `loan_unlabeled.csv`.
-
-To regenerate both demo CSVs with the default seed, run `uv run python scripts/generate_sample_data.py --seed 42`. Use `--output-dir` to write a separate copy.
-
-### Training on your own data
-
-Add `--tune` to repeat the MLP configuration search. Trained models are excluded from the repository.
-For explicit paths, run the following commands from the project root.
+With the trusted bundle in place, the CLI and web app use the same [inference code](src/inference.py).
 
 ```bash
-uv run python main.py train --data data/train.csv --unlabeled data/new.csv --artifact models/run1.joblib --results-dir results/training/run1
-uv run python main.py predict --input data/new.csv --artifact models/run1.joblib --output results/run1_predictions.csv
-uv run python -m unittest discover -s tests -v
+uv run python main.py predict --input examples/synthetic/predict.csv --output results/sample_predictions.csv
 ```
 
-Training and prediction accept a full CSV or just these numeric columns.
+Include all eight [input columns](docs/data_dictionary.md#input-fields). Only `income`, `years_employed` and `account_balance` may be empty. The browser parses CSV files locally and sends the eight model fields to FastAPI. It keeps row IDs in the browser. Git ignores local exports matching `results/*_predictions.csv`.
 
-| Required columns | Missing values |
-|---|---|
-| `loan_amount`, `credit_score`, `debt_to_income_pct`, `num_prev_loans`, `loan_duration_months` | Rejected |
-| `years_employed`, `income`, `account_balance` | Allowed |
+## Model results
 
-Training also requires both classes in `loan_default` (0 and 1). Extra fields are ignored.
-Prediction preserves an optional `row ID`. If several CSVs are available, pass explicit paths to avoid ambiguous discovery.
+The multilayer perceptron (MLP) achieved **88.30% accuracy** on the 4,000-loan holdout, up from 82.90% with raw features. That is [216 additional correct predictions](results/refit_comparison.csv). LightGBM achieved the highest average precision. Because the holdout informed model selection, an independent dataset is still needed to assess generalization.
 
-1. Reserve a stratified 20% holdout with seed 42. Fit supervised cutoffs and scaling inside each training fold. Each measurement needs two learned cutoffs for the 19-feature representation.
-2. Choose the threshold with the highest out-of-fold accuracy from 0.20 through 0.80 in steps of 0.01, preferring values closest to 0.50 on ties. With `--tune`, compare six MLP configurations by that accuracy, then lower log loss.
-3. Evaluate the training-split model on the holdout. The benchmark used this holdout for model comparison, so it is not an independent final test.
-4. Refit on all labeled rows and save the pipeline, threshold, evaluation metrics and training metadata, including the input SHA-256. Reusing an artifact path replaces its previous model.
+<details>
+<summary>Compare all ten classifiers on the same holdout</summary>
 
-By default, training writes metrics to `results/training/metrics/neural_network.json`. Pass `--unlabeled` for a two-column prediction export or use `predict` to include probabilities. Use `--no-save-outputs` to save only the artifact. The `summary` command reads the separate benchmark in `results/metrics/`.
+| Model | Threshold | ROC-AUC | Avg. precision | F1 | Accuracy |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Neural Network (MLP)** | 0.54 | **0.8753** | 0.8146 | **0.8438** | **0.8830** |
+| **Decision Tree** | 0.51 | 0.8717 | 0.8124 | 0.8300 | 0.8715 |
+| **Logistic Regression** | 0.47 | 0.8711 | 0.8183 | 0.8261 | 0.8682 |
+| **AdaBoost** | 0.49 | 0.8697 | 0.8125 | 0.8132 | 0.8600 |
+| **Support Vector Machine (SVM)** | 0.43 | 0.8692 | 0.8112 | 0.8271 | 0.8692 |
+| **CatBoost** | 0.47 | 0.8689 | 0.8168 | 0.8386 | 0.8788 |
+| **XGBoost** | 0.49 | 0.8687 | 0.8169 | 0.8364 | 0.8780 |
+| **Random Forest** | 0.44 | 0.8683 | 0.8120 | 0.8390 | 0.8790 |
+| **LightGBM** | 0.47 | 0.8679 | **0.8188** | 0.8354 | 0.8765 |
+| **K-Nearest Neighbors (KNN)** | 0.43 | 0.8573 | 0.7885 | 0.8256 | 0.8680 |
+
+All models use the same 19 engineered features. The [metric files](results/metrics/) store average precision as `pr_auc`. Accuracy and F1 use each model's threshold selected from out-of-fold predictions.
+
+</details>
+
+### From eight inputs to a prediction
+
+1. **Split.** Reserve a stratified 20% holdout from 20,000 original labeled loans using seed 42. Use the remaining 16,000 for five-fold cross-validation.
+2. **Engineer features.** The [transformer](src/features.py) derives seven measurements. Within each training fold, LightGBM decision stumps learn two cutoffs per measurement. Fourteen cutoff flags, three missingness flags and two counters form the 19 model inputs.
+3. **Select a threshold.** The [MLP pipeline](src/training.py) fits scaling and classification inside each fold. It maximizes out-of-fold accuracy across thresholds from 0.20 to 0.80, breaking ties toward 0.50. The selected MLP threshold was 0.54.
+4. **Evaluate and refit.** Evaluate on the holdout before refitting on all 20,000 loans. The default CLI and API verify the recorded training fingerprint and row count. A score at or above the saved threshold receives class 1.
+
+The [MLP](notebook/3e_neural_network_benchmark.ipynb) and [Random Forest](notebook/3c_random_forest_benchmark.ipynb) notebooks document the two models compared in the Evaluation tab.
+
+## Development
+
+### Run checks
+
+After `uv sync --locked` and `npm ci --prefix frontend`, run these checks from the repository root.
+
+```bash
+uv run python -m unittest discover -s tests -v
+npm run lint --prefix frontend
+npm test --prefix frontend
+npm run build --prefix frontend
+```
+
+The Python suite skips the original-model integration test when the private bundle is absent. With Chrome installed and the built app running on port 8000, run `npm run e2e --prefix frontend` for desktop and mobile browser tests.
+
+### Reproduce the research
+
+| Command | Output | Data required |
+| --- | --- | --- |
+| `uv run python scripts/generate_sample_data.py --seed 42` | [5,000 labeled test fixtures and 250 sample inputs](examples/synthetic/) | None |
+| `uv run python -m scripts.build_insights` | [EDA and holdout aggregates](results/insights.json) | Original labeled CSV and saved benchmark metrics |
+| `uv run python -m scripts.build_feature_evidence` | [Credit score cutoffs and permutation importance](frontend/src/featureEvidence.json) | Original labeled CSV |
+
+Rebuild the frontend after regenerating feature evidence or sample inputs. See [Model Insights aggregates](docs/architecture.md#model-insights-aggregates) for the research settings. To rerun the full notebooks, supply the labeled and unlabeled datasets in `data/`. Individual notebooks may also require Jupyter, XGBoost, CatBoost or SHAP.
+
+### Train a separate CLI model
+
+For experiments with your own compatible labeled CSV, use a separate artifact path. Include both classes in `loan_default`. The web app continues to require the original-data model.
+
+```bash
+uv run python main.py train --data data/train.csv --artifact models/run1.joblib --results-dir results/training/run1
+uv run python main.py predict --input data/new.csv --artifact models/run1.joblib --output results/run1_predictions.csv
+```
+
+Add `--tune` to compare six MLP configurations, `--unlabeled data/new.csv` for a two-column prediction export or `--no-save-outputs` to save only the artifact. Reusing an artifact path replaces the previous model.
+
+## Documentation
+
+[Product requirements](docs/PRD.md) · [Design guide](docs/DESIGN.md) · [Architecture and API](docs/architecture.md) · [Data dictionary](docs/data_dictionary.md) · [Implementation plan (Vietnamese)](docs/plan.md)
 
 ## License
 

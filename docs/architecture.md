@@ -1,6 +1,6 @@
 # CreditLens · MVP architecture
 
-The [CLI](../main.py) and FastAPI use the same fitted MLP for the [MVP](PRD.md). React handles session state and local CSV processing. The [design guide](../DESIGN.md) defines presentation and interaction.
+The [CLI](../main.py) and FastAPI use the same fitted MLP for the [MVP](PRD.md). React handles session state and local CSV processing. The [design guide](DESIGN.md) defines presentation and interaction.
 
 ## System overview
 

@@ -9,7 +9,7 @@ const notebooks = [
   "1_eda_preprocessing",
   "2_feature_engineering",
   "5_model_comparison",
-  "3e_neural_network_submission",
+  "3e_neural_network_benchmark",
 ];
 export function Insights() {
   const research = useTask<Research>();
@@ -118,7 +118,7 @@ export function Insights() {
                   View {name.toLowerCase()} notebook <ArrowUpRight />
                 </a>
                 {i === 3 && (
-                  <a href={`${github}/blob/main/notebook/3c_random_forest_submission.ipynb`}>
+                  <a href={`${github}/blob/main/notebook/3c_random_forest_benchmark.ipynb`}>
                     Random Forest notebook <ArrowUpRight />
                   </a>
                 )}

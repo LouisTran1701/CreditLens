@@ -1,6 +1,6 @@
 # CreditLens · Product design guide
 
-Use this guide for the [five MVP pages](docs/PRD.md). The [HTML mockup](mockups/index.html) illustrates the visual direction. Its Playground is an interaction study served at `/mockup` that calls the same prediction API. Use the active model for all results.
+Use this guide for the [five MVP pages](PRD.md). The [React app](../frontend/src/) uses the active model for all predictions.
 
 ## Visual language
 
