@@ -1,9 +1,11 @@
 """Serve only the trusted original-data artifact. No upload or persistence of files."""
 
 import json
+from collections import deque
 from contextlib import asynccontextmanager
 from hashlib import sha256
 from pathlib import Path
+from time import monotonic
 
 import pandas as pd
 from fastapi import FastAPI, Request, Response
@@ -12,6 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from api.diagnostics import sections
+from api.runtime import trusted_path
 from api.schemas import (
     EXAMPLE,
     Batch,
@@ -22,7 +25,7 @@ from api.schemas import (
     Prediction,
     SingleResult,
 )
-from src.config import BASE_DIR, DEFAULT_ARTIFACT_PATH, MODEL_SLUG, RESULTS_DIR
+from src.config import BASE_DIR, MODEL_SLUG, RESULTS_DIR
 from src.inference import load_artifact, score_loaded, verify_source
 from src.schema import FEATURES
 
@@ -58,9 +61,24 @@ def load_model(path: Path):
     )
 
 
-def predict(request: Request, loans: list[Loan], details: bool):
+def research() -> Benchmark:
+    records = {}
+    models = []
+    for file in sorted((RESULTS_DIR / "metrics").glob("*.json")):
+        record = json.loads(file.read_text())
+        records[record["model_slug"]] = record
+        models.append({"name": record["model_label"], **record["test_at_opt"]})
+    return Benchmark(
+        source="Original research holdout · 4,000 loans",
+        models=models,
+        **sections(RESULTS_DIR / "insights.json", records),
+        comparison=pd.read_csv(RESULTS_DIR / "refit_comparison.csv").to_dict("records"),
+    )
+
+
+def predict(bundle, loans: list[Loan], details: bool):
     rows = [loan.model_dump() for loan in loans]
-    out = score_loaded(pd.DataFrame(rows), request.app.state.bundle, indicators=details)
+    out = score_loaded(pd.DataFrame(rows), bundle, indicators=details)
     return [
         Prediction(
             score=score,
@@ -79,13 +97,36 @@ def predict(request: Request, loans: list[Loan], details: bool):
     ]
 
 
-def create_app(path: Path = DEFAULT_ARTIFACT_PATH):
+def create_app(path: Path | None = None, *, requests_per_minute: int = 60):
     @asynccontextmanager
     async def lifespan(app):
-        app.state.bundle, app.state.info = load_model(path)
+        with trusted_path(path) as artifact:
+            app.state.bundle, app.state.info = load_model(artifact)
         yield
 
     app = FastAPI(title="CreditLens", lifespan=lifespan)
+
+    # Bound work across all clients on the single free worker, including direct
+    # requests to Render. Do not rely on forwarding headers or store client IDs.
+    recent: deque[float] = deque()
+
+    @app.middleware("http")
+    async def limit_predictions(request: Request, call_next):
+        if request.method == "POST" and request.url.path.startswith("/api/predict"):
+            now = monotonic()
+            while recent and now - recent[0] >= 60:
+                recent.popleft()
+            if len(recent) >= requests_per_minute:
+                return JSONResponse(
+                    {"detail": "Prediction service is busy. Try again shortly."},
+                    429,
+                    headers={
+                        "Retry-After": str(int(60 - (now - recent[0])) + 1),
+                        "Cache-Control": "no-store",
+                    },
+                )
+            recent.append(now)
+        return await call_next(request)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request: Request, exc: RequestValidationError):
@@ -102,7 +143,8 @@ def create_app(path: Path = DEFAULT_ARTIFACT_PATH):
         )
 
     @app.get("/api/health")
-    def health() -> dict[str, bool]:
+    def health(response: Response) -> dict[str, bool]:
+        response.headers["Cache-Control"] = "no-store"
         return {"ready": app.state.info is not None}
 
     @app.get("/api/model/info")
@@ -113,7 +155,7 @@ def create_app(path: Path = DEFAULT_ARTIFACT_PATH):
     def single(loan: Loan, request: Request, response: Response) -> SingleResult:
         response.headers["Cache-Control"] = "no-store"
         return SingleResult(
-            **predict(request, [loan], True)[0].model_dump(),
+            **predict(request.app.state.bundle, [loan], True)[0].model_dump(),
             version=info().version,
             threshold=info().threshold,
         )
@@ -122,27 +164,14 @@ def create_app(path: Path = DEFAULT_ARTIFACT_PATH):
     def batch(batch: Batch, request: Request, response: Response) -> BatchResult:
         response.headers["Cache-Control"] = "no-store"
         return BatchResult(
-            results=predict(request, batch.loans, batch.indicators),
+            results=predict(request.app.state.bundle, batch.loans, batch.indicators),
             version=info().version,
             threshold=info().threshold,
         )
 
     @app.get("/api/benchmark", response_model_exclude_none=True)
     def benchmark() -> Benchmark:
-        records = {}
-        models = []
-        for file in sorted((RESULTS_DIR / "metrics").glob("*.json")):
-            record = json.loads(file.read_text())
-            records[record["model_slug"]] = record
-            models.append({"name": record["model_label"], **record["test_at_opt"]})
-        return Benchmark(
-            source="Original research holdout · 4,000 loans",
-            models=models,
-            **sections(RESULTS_DIR / "insights.json", records),
-            comparison=pd.read_csv(RESULTS_DIR / "refit_comparison.csv").to_dict(
-                "records"
-            ),
-        )
+        return research()
 
     if (DIST / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=DIST / "assets"))
