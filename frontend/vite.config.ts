@@ -15,7 +15,7 @@ export default defineConfig({
       apply: "build",
       buildStart() {
         // A stale portfolio would silently attach valid scores to the wrong rows.
-        const sample = readFileSync(new URL("../examples/synthetic/predict.csv", import.meta.url));
+        const sample = readFileSync(new URL("./src/generated/predict.csv", import.meta.url));
         const saved = JSON.parse(
           readFileSync(new URL("./src/generated/portfolio.json", import.meta.url), "utf8"),
         );
@@ -29,7 +29,7 @@ export default defineConfig({
         this.emitFile({
           type: "asset",
           fileName: "assets/preview.png",
-          source: readFileSync(new URL("../docs/images/simulator.png", import.meta.url)),
+          source: readFileSync(new URL("./src/generated/preview.png", import.meta.url)),
         });
       },
       transformIndexHtml() {
@@ -47,7 +47,6 @@ export default defineConfig({
     },
   ],
   server: {
-    fs: { allow: [".", "../examples/synthetic/predict.csv"] },
     proxy: api,
   },
   preview: { proxy: api },

@@ -82,7 +82,7 @@ export function useSession() {
       readCSV(
         source
           ? await source.text()
-          : (await import("../../examples/synthetic/predict.csv?raw")).default,
+          : (await import("./generated/predict.csv?raw")).default,
       ),
     );
   }

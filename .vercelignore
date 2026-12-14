@@ -10,7 +10,7 @@ notebook/
 *.b64
 api/
 results/
-src/
+/src/
 tests/
 scripts/
 examples/synthetic/train.csv

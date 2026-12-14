@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import Papa from "papaparse";
-import sample from "../../examples/synthetic/predict.csv?raw";
+import sample from "./generated/predict.csv?raw";
 import { riskTone, changeText, delta, draft, keys, precise, presets, values } from "./model";
 import { readCSV, exportCSV, headers } from "./csv";
 const row = "0007,15000,36,650,0,,35,0,";

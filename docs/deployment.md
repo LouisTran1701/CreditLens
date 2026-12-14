@@ -4,7 +4,7 @@ Use the same revision and trusted model for the two services. Keep automatic dep
 
 ## Prepare a release locally
 
-Use Python 3.14, the committed lockfile, Node 24 and Docker. When the model, presets, synthetic CSV or research changes, regenerate the public snapshots. Check the diff before publishing. Only the synthetic examples should have individual scores.
+Use Python 3.14, the committed lockfile, Node 24 and Docker. When the model, presets, synthetic CSV, preview screenshot or research changes, regenerate the public snapshots. Check the diff before publishing. Only the synthetic examples should have individual scores.
 
 ```sh
 uv sync --locked
@@ -37,7 +37,7 @@ In another terminal run `npm run dev --prefix frontend`. With Chrome installed, 
 
 ## Vercel
 
-1. Set the project root to `frontend`, enable [source files outside the root](https://vercel.com/docs/monorepos/monorepo-faq) for the sample CSV and preview image, and choose Vite with `npm ci`, `npm run build` and `dist`. Use a manual deployment. Do not upload a raw working directory containing private files.
+1. Set the project root to `frontend`, and choose Vite with `npm ci`, `npm run build` and `dist`. Use a manual deployment. Do not upload a raw working directory containing private files.
 2. The [static routing configuration](../frontend/vercel.json) forwards `/api/*` to `https://creditlens-api-665w.onrender.com/api/*` and supports direct visits to the four non-root routes. No custom Vercel environment variable is required. If the Render service moves, update the first destination and redeploy. Keep system environment variables exposed for the absolute Open Graph preview URL.
 3. Open the production URL in a private window and refresh all five routes. Check the page source for the production preview image. Run `uv run python -m scripts.check_demo "$VERCEL_ORIGIN"` to verify the same API through the proxy. Publish the verified production URL in the README.
 4. After [Render spins down](https://render.com/docs/free), visit Insights first and verify zero API requests. From Home, start a sample and then edit a value. Record time until the first live result. Check a 250-row export, mobile layout, service restart and absence of submitted records in application logs.

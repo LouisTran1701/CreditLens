@@ -4,6 +4,7 @@ import csv
 import json
 from hashlib import sha256
 from pathlib import Path
+from shutil import copyfile
 
 from api.main import EXAMPLE, load_model, predict, research
 from api.schemas import Loan
@@ -85,6 +86,9 @@ def write(directory: Path = OUTPUT):
             json.dumps(data, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
             + "\n"
         )
+    # Keep the Vercel build independent of files outside frontend/.
+    copyfile(BASE_DIR / "examples/synthetic/predict.csv", directory / "predict.csv")
+    copyfile(BASE_DIR / "docs/images/simulator.png", directory / "preview.png")
 
 
 if __name__ == "__main__":
