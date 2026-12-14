@@ -15,7 +15,7 @@ import {
   values,
   type Result,
 } from "./model";
-import { applicant, initialFilters, type Session } from "./session";
+import { applicant, sampleResults, initialFilters, type Session } from "./session";
 import { Metadata } from "./Simulator";
 
 function Summary({ rows, result }: { rows: Row[]; result: Result }) {
@@ -160,34 +160,41 @@ function Results({ s, rows, result }: { s: Session; rows: Row[]; result: Result 
             </tr>
           </thead>
           <tbody>
-            {filtered.slice(f.page * 10, f.page * 10 + 10).map((r) => (
-              <tr key={r.i}>
-                <td>
-                  <details>
-                    <summary>{r.id}</summary>
-                    {keys.map((k) => (
-                      <div key={k}>
-                        {fields[k][0]} · {number(values(r.input)[k])}
-                      </div>
-                    ))}
-                  </details>
-                </td>
-                <td>
-                  <span className="scoreChip" data-risk={riskTone(r.score, result.threshold)}>
-                    {precise(r.score * 100, result.threshold * 100)}%
-                  </span>
-                </td>
-                <td>{label(r.label)}</td>
-                <td>
-                  <Link to="/simulator" onClick={() => s.inspect(applicant(r.input))}>
-                    Inspect
-                  </Link>{" "}
-                  <Link to="/what-if" onClick={() => s.explore(applicant(r.input))}>
-                    What-if
-                  </Link>
-                </td>
-              </tr>
-            ))}
+            {filtered.slice(f.page * 10, f.page * 10 + 10).map((r) => {
+              const loan = applicant(
+                r.input,
+                -1,
+                result.precomputed ? result.results[r.i] : undefined,
+              );
+              return (
+                <tr key={r.i}>
+                  <td>
+                    <details>
+                      <summary>{r.id}</summary>
+                      {keys.map((k) => (
+                        <div key={k}>
+                          {fields[k][0]} · {number(values(r.input)[k])}
+                        </div>
+                      ))}
+                    </details>
+                  </td>
+                  <td>
+                    <span className="scoreChip" data-risk={riskTone(r.score, result.threshold)}>
+                      {precise(r.score * 100, result.threshold * 100)}%
+                    </span>
+                  </td>
+                  <td>{label(r.label)}</td>
+                  <td>
+                    <Link to="/simulator" onClick={() => s.inspect(loan)}>
+                      Inspect
+                    </Link>{" "}
+                    <Link to="/what-if" onClick={() => s.explore(loan)}>
+                      What-if
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -312,7 +319,9 @@ export function Batch({ s }: { s: Session }) {
         {upload.busy
           ? "Checking file…"
           : batch.busy
-            ? "Scoring loans…"
+            ? s.service.state === "starting"
+              ? "Starting prediction service… Scoring will start automatically in about a minute."
+              : "Scoring loans…"
             : batch.data
               ? `${batch.data.results.length} loans scored`
               : data
@@ -386,11 +395,14 @@ export function Batch({ s }: { s: Session }) {
               disabled={!!data.issues.length || batch.busy}
               onClick={() =>
                 batch.run((signal) =>
-                  score(
-                    data.rows.map((r) => values(r.input)),
-                    signal,
-                    false,
-                  ),
+                  file
+                    ? score(
+                        data.rows.map((r) => values(r.input)),
+                        signal,
+                        s.service.warm,
+                        false,
+                      )
+                    : sampleResults(),
                 )
               }
             >

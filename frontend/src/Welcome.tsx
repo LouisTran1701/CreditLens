@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 export function Welcome({ accept }: { accept: () => void }) {
@@ -40,6 +41,9 @@ export function Welcome({ accept }: { accept: () => void }) {
         <button type="button" className="primary" disabled={!checked} onClick={accept}>
           Enter CreditLens <ArrowRight />
         </button>
+        <Link className="noticeBack" to="/">
+          Back to overview
+        </Link>
       </section>
     </main>
   );

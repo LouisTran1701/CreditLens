@@ -15,14 +15,13 @@ import {
   parse,
   pct,
   precise,
-  score,
+  type Result,
   values,
   type Key,
   type Loan,
   type Prediction,
-  type Version,
 } from "./model";
-import { applicant, preset, type Session } from "./session";
+import { runExamples, applicant, preset, type Session } from "./session";
 
 type Person = Session["a"];
 function Editor({
@@ -160,8 +159,15 @@ function Indicators({ data }: { data: Prediction }) {
     </details>
   );
 }
-export function Metadata({ meta }: { meta: Version }) {
-  return <small>MLP · Threshold {pct(meta.threshold)}</small>;
+function source(meta: Result) {
+  return meta.precomputed ? "Precomputed example" : "Live prediction";
+}
+export function Metadata({ meta }: { meta: Result }) {
+  return (
+    <small>
+      MLP · Threshold {pct(meta.threshold)} · {source(meta)}
+    </small>
+  );
 }
 function ScoreCard({
   data,
@@ -170,7 +176,7 @@ function ScoreCard({
   open,
 }: {
   data: Prediction;
-  meta: Version;
+  meta: Result;
   title: string;
   open: () => void;
 }) {
@@ -178,7 +184,7 @@ function ScoreCard({
     <section className="card riskCard">
       <div className="row riskHeading">
         <h2>{title}</h2>
-        <small>MLP</small>
+        <small>{source(meta)}</small>
       </div>
       <div className="row riskValue">
         <div className="big" data-risk={riskTone(data.score, meta.threshold)}>
@@ -311,7 +317,7 @@ function comparisonNote(key: Key | "risk", loans: Loan[], scores: Prediction[]) 
   if (key === "credit_score") return `Applicant ${who} has the higher credit score.`;
   return `Applicant ${who} has the higher value.`;
 }
-function Changes({ results: [a, b], meta }: { results: Prediction[]; meta: Version }) {
+function Changes({ results: [a, b], meta }: { results: Prediction[]; meta: Result }) {
   const diff = delta(a.score, b.score);
   const changes = [...new Set([...(a.indicators ?? []), ...(b.indicators ?? [])])].filter(
     (x) => a.indicators?.includes(x) !== b.indicators?.includes(x),
@@ -381,6 +387,7 @@ function InputChanges({ person }: { person: Person }) {
   );
 }
 export function Simulator({ s, what = false }: { s: Session; what?: boolean }) {
+  const starting = s.service.state === "starting";
   const task = what ? s.change : s.simulation;
   const pair = !what && s.pair;
   const first = what ? s.scenario : s.a;
@@ -433,7 +440,14 @@ export function Simulator({ s, what = false }: { s: Session; what?: boolean }) {
             bad.focus();
             return;
           }
-          task.run((signal) => score(loans, signal));
+          task.run((signal) =>
+            runExamples(
+              what ? [first, first] : pair ? [first, s.b] : [first],
+              loans,
+              signal,
+              s.service.warm,
+            ),
+          );
         }}
       >
         <div>
@@ -477,7 +491,9 @@ export function Simulator({ s, what = false }: { s: Session; what?: boolean }) {
           <div className="actions">
             <button className="primary" type="submit" aria-disabled={!!task.busy}>
               {task.busy
-                ? "Scoring…"
+                ? starting
+                  ? "Waiting for model…"
+                  : "Scoring…"
                 : task.failure
                   ? "Retry"
                   : pair || what
@@ -518,7 +534,11 @@ export function Simulator({ s, what = false }: { s: Session; what?: boolean }) {
                       data={p}
                       meta={result}
                       title={pair ? `Applicant ${i ? "B" : "A"}` : "Estimated risk score"}
-                      open={() => s.explore(applicant((i ? s.b : s.a).input))}
+                      open={() =>
+                        s.explore(
+                          applicant((i ? s.b : s.a).input, -1, result.precomputed ? p : undefined),
+                        )
+                      }
                     />
                   ))}
                 </div>
@@ -532,7 +552,9 @@ export function Simulator({ s, what = false }: { s: Session; what?: boolean }) {
               <ChartNoAxesColumn />
               <h2>
                 {task.busy
-                  ? "Scoring…"
+                  ? starting
+                    ? "Starting prediction service…"
+                    : "Scoring…"
                   : task.failure
                     ? "Unable to score"
                     : task.edited
@@ -542,6 +564,9 @@ export function Simulator({ s, what = false }: { s: Session; what?: boolean }) {
                         : "Risk assessment"}
               </h2>
               <p className={task.failure ? "error" : ""}>
+                {task.busy &&
+                  starting &&
+                  "The first live prediction can take about a minute. Your request will run automatically."}
                 {task.failure ||
                   (!task.busy &&
                     !task.edited &&

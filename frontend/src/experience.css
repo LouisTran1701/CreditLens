@@ -581,3 +581,10 @@
     font-size: 12px;
   }
 }
+
+.welcome .noticeBack {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+}
