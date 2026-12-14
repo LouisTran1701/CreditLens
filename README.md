@@ -2,6 +2,8 @@
 
 **Exploring loan default risk through data analysis and machine learning**
 
+**[Live demo](https://creditlens-demo.vercel.app/)** · [Behind the model](https://creditlens-demo.vercel.app/insights)
+
 How much can we improve loan default prediction by changing how we represent borrower risk? Across five model families, the largest gain came from a small neural network. Its holdout accuracy rose from **82.90% to 88.30%**. I built CreditLens after the study to let readers explore the findings and test how the model responds to fictional loans.
 
 **20,000 labeled loans · 10 classifiers · 19 engineered features**
