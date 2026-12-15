@@ -4,7 +4,7 @@
 
 **[Live demo](https://creditlens-demo.vercel.app/)** · [Behind the model](https://creditlens-demo.vercel.app/insights)
 
-How much can we improve loan default prediction by changing how we represent borrower risk? Across five model families, the largest gain came from a small neural network. Its holdout accuracy rose from **82.90% to 88.30%**. I built CreditLens after the study to let readers explore the findings and test how the model responds to fictional loans.
+How much can we improve loan default prediction by changing how we represent borrower risk? Across five model families, the largest gain came from a small neural network. Its holdout accuracy rose from **82.90% to 88.30%**. My submission scored **87.93% on Kaggle’s public test set**. I built CreditLens after the study to let readers explore the findings and test how the model responds to fictional loans.
 
 **20,000 labeled loans · 10 classifiers · 19 engineered features**
 
@@ -19,7 +19,8 @@ How much can we improve loan default prediction by changing how we represent bor
 | Question | Finding |
 | --- | --- |
 | Did the engineered representation help? | Holdout accuracy increased by 1.95–5.40 percentage points across five paired runs. |
-| Which model led the benchmark? | A multilayer perceptron (MLP) with two hidden neurons reached 88.30% accuracy. |
+| Which model led the benchmark? | A multilayer perceptron (MLP) with two hidden neurons reached 88.30% holdout accuracy. |
+| How did the submission perform on Kaggle? | It scored **87.93%** on the public test set. |
 | How close was the runner-up? | Random Forest classified 16 fewer loans correctly, a gap of 0.40 percentage points. |
 | Where did the MLP miss defaults? | The lowest risk-point band accounted for 78.4% of false negatives. |
 
